@@ -1,8 +1,26 @@
-# Path of Building (Qt6/QML Port)
+# Path of Building (Qt6 / QML Native Port)
 
-**Current Release: [`v2.68.1-qt.2`](https://github.com/jjacobson815/PathOfBuilding/releases/tag/v2.68.1-qt.2)** (based on Path of Building Community `v2.68.1` calc engine)
+[![Release: v2.68.1-qt.2](https://img.shields.io/badge/Release-v2.68.1--qt.2-0969da)](https://github.com/jjacobson815/PathOfBuilding/releases/tag/v2.68.1-qt.2)
+[![C++ / Qt6 / QML](https://img.shields.io/badge/Stack-C%2B%2B_%2F_Qt6_%2F_QML-41CD52?logo=qt&logoColor=white)](#architecture--engineering-highlights)
+[![LuaJIT GC64](https://img.shields.io/badge/Calc_Engine-LuaJIT_(GC64)-2C2D72)](#architecture--engineering-highlights)
+[![UI Tests: 297/297 QuickTest](https://img.shields.io/badge/Qt6%3A%3AQuickTest-297%2F297_Passing-2ea44f)](#architecture--engineering-highlights)
 
-A native **Qt6 / QML** desktop port of [Path of Building Community](https://github.com/PathOfBuildingCommunity/PathOfBuilding), an offline build planner for Path of Exile. It replaces the legacy SimpleGraphic runtime with a C++/Qt6 host and GPU scene-graph passive tree renderer while embedding the unchanged LuaJIT (GC64) calculation engine.
+A native **C++ / Qt6 / QML** desktop port of [Path of Building Community](https://github.com/PathOfBuildingCommunity/PathOfBuilding), an offline build planner for Path of Exile. It replaces the legacy SimpleGraphic runtime with a modern C++/Qt6 host and GPU scene-graph passive tree renderer while embedding the unchanged **LuaJIT (GC64)** calculation engine.
+
+| Passive Skill Tree (Qt Quick GPU Scene Graph) | Item Planner & Crafting | Calculations Breakdown |
+| :---: | :---: | :---: |
+| ![Passive Skill Tree](app/tests/capture-baseline/tree.png) | ![Items View](app/tests/capture-baseline/items.png) | ![Calcs Breakdown](app/tests/capture-baseline/calcs.png) |
+
+---
+
+## Architecture & Engineering Highlights
+
+- **Native C++ / Qt6 Host + Embedded LuaJIT (GC64):** Preserves 100% calculation fidelity by running the upstream LuaJIT calculation engine unmodified behind a clean C++ bridge (`AppBootstrap` + Qt property/model bindings), eliminating legacy SimpleGraphic rendering constraints.
+- **GPU Scene-Graph Passive Tree Renderer:** Hardware-accelerated Qt Quick scene graph supporting 39+ passive tree versions (including modern WebP ascendancy/bloodline assets), jewel radius overlays, cluster jewels, alternate path tracing, and node power heat maps.
+- **Automated Verification Suite (`297/297` Passing):** Backed by a QML linter, unified `AppBootstrap`, **297 `Qt6::QuickTest` UI component & view tests** across 86 suites, XML persistence selftests, and an 8-view standalone deployment visual capture smoke test (`app/tests/capture-baseline/`).
+- **Zero-Friction Packaging & Migration:** Ships both an NSIS Windows Installer (with `pob://` URI handler) and a self-contained Portable ZIP sharing `Documents/Path of Building` cleanly with legacy PoB.
+
+---
 
 ## Download (`v2.68.1-qt.2`)
 
@@ -11,52 +29,18 @@ Head over to the [GitHub Releases](https://github.com/jjacobson815/PathOfBuildin
 * **Windows Portable ZIP:** `PathOfBuilding-Qt-Portable-2.68.1-qt.2.zip` (self-contained folder; extract and run `pob-qt.exe`)
 
 > **Release Notes (v1):**
-> * **Unsigned binaries:** v1 installers and executables are not yet Authenticode-signed. Windows SmartScreen may show a warning on first launch (*More info → Run anyway*).
+> * **Unsigned binaries:** v1 installers and executables are not yet Authenticode-signed. Windows SmartScreen may show a warning on first launch (*More info -> Run anyway*).
 > * **Shared build folder:** Builds and `Settings.xml` are shared with legacy PoB in `Documents/Path of Building` for zero-friction migration. Avoid running legacy PoB and `pob-qt` at the same time.
-> * **Update notifications:** Checks `jjacobson815/PathOfBuilding` GitHub Releases asynchronously on startup (and via **About → Check for Updates**) and opens the release page in your browser.
+> * **Update notifications:** Checks `jjacobson815/PathOfBuilding` GitHub Releases asynchronously on startup (and via **About -> Check for Updates**) and opens the release page in your browser.
 > * **Deferred to v1.1:** In-app trade site search / `"Buy similar"` tooling is deferred to post-v1.
 
-### Features
-* Comprehensive offence + defence calculations:
-  * Calculate your skill DPS, damage over time, life/mana/ES totals and much more!
-  * Can factor in auras, buffs, charges, curses, monster resistances and more, to estimate your effective DPS
-  * Also calculates life/mana reservations
-  * Shows a summary of character stats in the side bar, as well as a detailed calculations breakdown tab which can show you how the stats were derived
-  * Supports all skills and support gems, and most passives and item modifiers
-    * Throughout the program, supported modifiers will show in blue and unsupported ones in red
-  * Full support for minions
-  * Support for party play and support builds
-* Passive skill tree planner (Qt Quick GPU Scene Graph):
-  * Ships all 39+ passive tree versions (including modern WebP ascendancy/bloodline art)
-  * Support for jewels including radius/conversion, cluster jewels, and Timeless Jewel finder
-  * Alternate path tracing, node power heat map, spec management, and fast incremental node allocation
-  * Fully integrated with the offence/defence calculations; see exactly how each node will affect your character!
-  * Can import PathOfExile.com and PoEPlanner.com passive tree links; links shortened with PoEURL.com also work
-* Skill planner:
-  * Add any number of main or supporting skills to your build
-  * Supporting skills (auras, curses, buffs) can be toggled on and off
-  * Automatically applies Socketed Gem modifiers from the item a skill is socketed into
-  * Automatically applies support gems granted by items
-* Item planner:
-  * Add items from in game by copying and pasting them straight into the program!
-  * Automatically adds quality to non-corrupted items
-  * Fully integrated with the offence/defence calculations; see exactly how much of an upgrade a given item is!
-  * Contains a searchable database of all uniques that are currently in game (and some that aren't yet!)
-    * You can choose the modifier rolls when you add a unique to your build
-    * Includes all league-specific items and legacy variants
-  * Features an item crafting system:
-    * You can select from any of the game's base item types
-    * You can select prefix/suffix modifiers from lists
-    * Custom modifiers can be added, with Master, Essence, Enchant, Anoint, Corrupt, and Crucible modifiers available
-  * Also contains a database of rare item templates:
-    * Allows you to create rare items for your build to approximate the gear you will be using
-    * Choose which modifiers appear on each item, and the rolls for each modifier, to suit your needs
-    * Has templates that should cover the majority of builds
-* Other features:
-  * Import passive tree, items, and skills from existing characters (account import & OAuth)
-  * Share builds with other users via build codes, external share hosts, and `pob://` links
-  * Configuration, Calcs Breakdown, Notes, Party, and Loadouts tabs
-  * Lightweight async GitHub Releases update notifications (`--dev` or `POB_DEV_MODE=1` enables engine dev mode / ModCache regen)
+---
+
+## Features
+* **Comprehensive offence + defence calculations:** Skill DPS, damage over time, life/mana/ES totals, auras, buffs, charges, curses, monster resistances, minion & party support, and a full Calcs breakdown tab showing exact stat derivations.
+* **Passive skill tree planner (Qt Quick GPU Scene Graph):** All 39+ passive tree versions, jewel radius/conversion, cluster jewels, Timeless Jewel finder, alternate path tracing, node power heat map, spec management, and PathOfExile.com / PoEPlanner.com / PoEURL.com imports.
+* **Skill & Item planners:** Active/support gem toggling, socketed item modifiers, in-game copy-paste item import, searchable unique database, and full item crafting (Master, Essence, Enchant, Anoint, Corrupt, Crucible, and rare templates).
+* **Import & Sharing:** Account import & OAuth, build codes, external share hosts, `pob://` deep links, Configuration / Notes / Party / Loadouts tabs, and async GitHub Releases update checks (`--dev` or `POB_DEV_MODE=1` enables engine dev mode / ModCache regen).
 
 ## Building from Source
 
@@ -72,14 +56,8 @@ Head over to the [GitHub Releases](https://github.com/jjacobson815/PathOfBuildin
   bash tools/linux-selftest.sh
   ```
 
-## Changelog
-You can find the full upstream version history [here](CHANGELOG.md), and Qt port progress in [port-plan/STATUS.md](port-plan/STATUS.md).
+## Changelog & Port Progress
+Full upstream version history is in [CHANGELOG.md](CHANGELOG.md), and Qt6/QML port milestones live in [port-plan/STATUS.md](port-plan/STATUS.md).
 
-## Contribute
-You can find instructions on how to contribute code and bug reports [here](CONTRIBUTING.md).
-
-## Licence
-[MIT](https://opensource.org/licenses/MIT)
-
-For 3rd-party licences, see [LICENSE](LICENSE.md).
-The licencing information is considered to be part of the documentation.
+## Contribute & License
+See [CONTRIBUTING.md](CONTRIBUTING.md) and [LICENSE.md](LICENSE.md) (MIT).
