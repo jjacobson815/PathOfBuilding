@@ -1,9 +1,11 @@
 import QtQuick
+import QtQuick.Window
 import QtQuick.Layouts
 // QtQuick.Controls is namespaced (QQC) so its `Button`/`Popup` etc. don't collide
 // with the component-library Button.qml that shares this directory.
 import QtQuick.Controls as QQC
 import "QmlBridge.js" as QmlBridge
+import "PopupPlacement.js" as PopupPlacement
 
 // OptionsDialog — Part 1.4 (bullet 4). A faithful port of main:OpenOptionsPopup
 // (Modules/Main.lua ~865): the ~28 application/build settings dialog. Built on
@@ -131,7 +133,7 @@ PopupBase {
         }
         Arrow {
             id: caret
-            direction: "down"
+            direction: ddMenu.visible ? "up" : "down"
             width: 9; height: 6
             anchors.right: parent.right
             anchors.rightMargin: 5
@@ -142,48 +144,91 @@ PopupBase {
             id: ddMa
             anchors.fill: parent
             hoverEnabled: true
-            onClicked: ddMenu.open()
+            onClicked: {
+                ddMenu.updateGeometry()
+                ddMenu.open()
+            }
+        }
+        Connections {
+            target: dd.Window.window
+            enabled: ddMenu.visible
+            function onWidthChanged() { ddMenu.updateGeometry() }
+            function onHeightChanged() { ddMenu.updateGeometry() }
         }
         QQC.Popup {
             id: ddMenu
-            y: dd.height + 1
-            width: dd.width
-            implicitHeight: Math.min(260, ddCol.implicitHeight + 2)
+            property bool _flipUp: false
+            property real _popupX: 0
+            property real _popupY: dd.height + 1
+            property real _popupW: dd.width
+            property real _popupH: 22
+
+            function updateGeometry() {
+                var count = (dd.options && dd.options.length !== undefined) ? dd.options.length : 0
+                var wantH = Math.min(260, Math.max(1, count) * 20 + 2)
+                var g = PopupPlacement.placeDropdown(dd, dd.Window.window, dd.width, wantH, {
+                    rowHeight: 20,
+                    chromeHeight: 2,
+                    gap: 1,
+                    edge: 2
+                })
+                ddMenu._flipUp = g.flipUp
+                ddMenu._popupX = g.x
+                ddMenu._popupY = g.y
+                ddMenu._popupW = g.width
+                ddMenu._popupH = g.height
+            }
+
+            x: _popupX
+            y: _popupY
+            width: _popupW
+            height: _popupH
             padding: 1
+            onAboutToShow: updateGeometry()
             background: Rectangle {
                 color: theme.background
                 border.color: theme.borderStrong
                 border.width: 1
                 radius: theme.radiusControl
             }
-            contentItem: Column {
-                id: ddCol
-                width: ddMenu.width - 2
-                Repeater {
-                    model: dd.options
-                    delegate: Rectangle {
-                        required property var modelData
-                        required property int index
-                        width: ddCol.width
-                        height: 20
-                        color: itemMa.containsMouse ? theme.hover
-                             : (index === dd._idx ? theme.titleBar : "transparent")
-                        ColorText {
-                            anchors.left: parent.left
-                            anchors.leftMargin: 5
-                            anchors.verticalCenter: parent.verticalCenter
-                            sourceText: modelData.label
-                            defaultColor: theme.text
-                            font.pixelSize: 13
-                        }
-                        MouseArea {
-                            id: itemMa
-                            anchors.fill: parent
-                            hoverEnabled: true
-                            onClicked: {
-                                dd.currentVal = modelData.val  // imperative override of the init binding
-                                dd.activated(modelData.val)
-                                ddMenu.close()
+            contentItem: Flickable {
+                id: ddFlick
+                clip: true
+                contentWidth: width
+                contentHeight: ddCol.implicitHeight
+                boundsBehavior: Flickable.StopAtBounds
+                Column {
+                    id: ddCol
+                    width: ddFlick.width
+                    Repeater {
+                        model: dd.options
+                        delegate: Rectangle {
+                            required property var modelData
+                            required property int index
+                            width: ddCol.width
+                            height: 20
+                            color: itemMa.containsMouse ? theme.hover
+                                 : (index === dd._idx ? theme.titleBar : "transparent")
+                            ColorText {
+                                anchors.left: parent.left
+                                anchors.leftMargin: 5
+                                anchors.right: parent.right
+                                anchors.rightMargin: 5
+                                anchors.verticalCenter: parent.verticalCenter
+                                elide: Text.ElideRight
+                                sourceText: modelData.label
+                                defaultColor: theme.text
+                                font.pixelSize: 13
+                            }
+                            MouseArea {
+                                id: itemMa
+                                anchors.fill: parent
+                                hoverEnabled: true
+                                onClicked: {
+                                    dd.currentVal = modelData.val  // imperative override of the init binding
+                                    dd.activated(modelData.val)
+                                    ddMenu.close()
+                                }
                             }
                         }
                     }

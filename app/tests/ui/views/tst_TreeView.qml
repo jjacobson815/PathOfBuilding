@@ -41,9 +41,20 @@ Item {
             var btnReport = Oracle.findRequired(tc, uiTest, view, "pob.treeview.btn_report")
             var btnFinder = Oracle.findRequired(tc, uiTest, view, "pob.treeview.btn_finder")
 
-            // AC-01: Spec model ends with Manage trees
+            // AC-01: Spec model ends with Manage trees and its popup flips upward inside viewport
             verify(specDrop.model && specDrop.model.length >= 2)
             compare(specDrop.model[specDrop.model.length - 1].specIndex, -1)
+            specDrop.openList()
+            tryCompare(specDrop, "open", true)
+            var specPopup = Oracle.findRequired(tc, uiTest, specDrop, "pob.dropdown.popup")
+            var win = container.Window.window
+            var specOrigin = specDrop.mapToItem(win.contentItem, 0, 0)
+            verify(specDrop._flipUp, "TreeView bottom-bar spec dropdown must flip upward")
+            verify(specOrigin.y + specPopup.y >= 0, "TreeView spec dropdown top must stay on screen")
+            verify(specOrigin.y + specPopup.y + specPopup.height <= win.height,
+                   "TreeView spec dropdown bottom must stay on screen")
+            specDrop.closeList()
+            tryCompare(specDrop, "open", false)
 
             // AC-04: Toggle compare mode
             mouseClick(compareChk)

@@ -8,13 +8,21 @@ Item {
     width: 1100
     height: 720
 
-    Widgets.DropDownControl {
-        id: dd
+    Item {
+        id: ddHost
         x: 40
         y: 40
         width: 200
-        model: ["Alpha", "Beta", "Gamma", "Deadeye", "Deadly Ailments"]
-        currentIndex: 0
+        height: 24
+
+        Widgets.DropDownControl {
+            id: dd
+            x: 0
+            y: 0
+            width: 200
+            model: ["Alpha", "Beta", "Gamma", "Deadeye", "Deadly Ailments"]
+            currentIndex: 0
+        }
     }
 
     SignalSpy {
@@ -31,6 +39,11 @@ Item {
         function init() {
             uiTest.resetWarnings()
             dd.closeList()
+            ddHost.x = 40
+            ddHost.y = 40
+            dd.width = 200
+            dd.popupMinWidth = 0
+            dd.maxVisibleItems = 12
             dd.searchable = false
             dd.controlEnabled = true
             dd.model = ["Alpha", "Beta", "Gamma", "Deadeye", "Deadly Ailments"]
@@ -118,6 +131,79 @@ Item {
             compare(selectedSpy.count, 1)
             compare(selectedSpy.signalArguments[0][0], 3)
             Oracle.assertZeroWarnings(tc, uiTest, "DropDownControl AC-05")
+        }
+
+        function test_ac06_viewport_flip_and_clamping() {
+            var win = container.Window.window
+            verify(win !== null)
+            var popup = Oracle.findRequired(tc, uiTest, dd, "pob.dropdown.popup")
+
+            // 1. Move ANCESTOR container (dd.x/dd.y stay 0, reproducing TreeView's
+            //    bottom bar where mapToItem() bindings went stale) to bottom edge.
+            ddHost.x = 40
+            ddHost.y = win.height - dd.height - 6
+            wait(10)
+            dd.openList()
+            tryCompare(dd, "open", true)
+            verify(dd._flipUp, "Dropdown near bottom edge must flip upward")
+            var originBottom = dd.mapToItem(win.contentItem, 0, 0)
+            var popTop = originBottom.y + popup.y
+            var popBottom = popTop + popup.height
+            verify(popTop >= 0, "Flipped popup top must stay inside window: " + popTop)
+            verify(popBottom <= originBottom.y + 1, "Flipped popup must sit above control: " + popBottom + " vs " + originBottom.y)
+            verify(popBottom <= win.height, "Flipped popup bottom must stay inside window: " + popBottom)
+            dd.closeList()
+            tryCompare(dd, "open", false)
+
+            // 2. Horizontal right-edge clamping when popupMinWidth > width.
+            dd.width = 80
+            dd.popupMinWidth = 260
+            ddHost.x = win.width - dd.width - 10
+            ddHost.y = 40
+            wait(10)
+            dd.openList()
+            tryCompare(dd, "open", true)
+            var originRight = dd.mapToItem(win.contentItem, 0, 0)
+            var popLeft = originRight.x + popup.x
+            var popRight = popLeft + popup.width
+            verify(popLeft >= 0, "Right-clamped popup left must stay inside window: " + popLeft)
+            verify(popRight <= win.width, "Right-clamped popup right must stay inside window: " + popRight + " vs " + win.width)
+            dd.closeList()
+            tryCompare(dd, "open", false)
+
+            // 3. Tight vertical space (neither side fits all rows) -> clamp height & keep on-screen.
+            var many = []
+            for (var i = 0; i < 40; i++) many.push("Option " + i)
+            dd.model = many
+            dd.maxVisibleItems = 40
+            dd.width = 180
+            dd.popupMinWidth = 0
+            ddHost.x = 40
+            ddHost.y = Math.round(win.height * 0.55)
+            wait(10)
+            dd.openList()
+            tryCompare(dd, "open", true)
+            var originMid = dd.mapToItem(win.contentItem, 0, 0)
+            var midTop = originMid.y + popup.y
+            var midBottom = midTop + popup.height
+            verify(dd._flipUp, "Tall list below midpoint should choose the taller side above")
+            verify(midTop >= 0, "Clamped popup top must stay inside window: " + midTop)
+            verify(midBottom <= win.height, "Clamped popup bottom must stay inside window: " + midBottom)
+
+            // 4. Live searchable filtering while flipped up stays anchored cleanly on screen.
+            dd.searchable = true
+            keyClick(Qt.Key_3)
+            keyClick(Qt.Key_9)
+            wait(10)
+            compare(dd.viewCount, 1)
+            var filtTop = originMid.y + popup.y
+            var filtBottom = filtTop + popup.height
+            verify(filtTop >= 0, "Filtered flipped popup top must stay inside window: " + filtTop)
+            verify(filtBottom <= originMid.y + 1, "Filtered flipped popup should stay anchored above control")
+            dd.closeList()
+            tryCompare(dd, "open", false)
+
+            Oracle.assertZeroWarnings(tc, uiTest, "DropDownControl AC-06")
         }
     }
 }

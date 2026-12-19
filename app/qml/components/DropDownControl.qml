@@ -4,6 +4,7 @@ import QtQuick.Window
 // name `Button` ambiguous against this directory's own Button.qml (implicit
 // same-directory resolution), which is a hard QML-load error, not a warning.
 import QtQuick.Controls as QC
+import "PopupPlacement.js" as PopupPlacement
 
 // DropDownControl — Tier 3, ported from legacy DropDownControl.lua.
 //
@@ -195,13 +196,13 @@ Item {
         objectName: "pob.dropdown.popup"
 
         // Positioned in root's local space; Popup itself renders in the window
-        // overlay, so no ancestor `clip: true` can cut the list off.
-        x: 0
-        y: root._flipUp ? -implicitHeight : root.height
-        width: Math.max(root.width, root.popupMinWidth)
-        implicitHeight: Math.min(Math.max(root.viewCount, root.searchable ? 1 : 0),
-                                 root.maxVisibleItems) * root._rowHeight
-                        + root._headerH + 2 * theme.space1
+        // overlay, so no ancestor `clip: true` can cut the list off. Geometry
+        // is computed imperatively on open and on live size/filter changes via
+        // PopupPlacement.placeDropdown so it never overflows the window.
+        x: root._popupX
+        y: root._popupY
+        width: root._popupW
+        height: root._popupH
         padding: theme.space1
 
         closePolicy: QC.Popup.CloseOnEscape | QC.Popup.CloseOnPressOutside
@@ -213,10 +214,12 @@ Item {
             radius: theme.radiusControl
         }
 
+        onAboutToShow: root._updatePopupGeometry(false)
         onOpened: {
             var at = root._viewIdx.indexOf(root.currentIndex)
             list.currentIndex = at
             list.positionViewAtIndex(Math.max(0, at), ListView.Contain)
+            sb.scrollIndexIntoView(Math.max(0, at))
             list.forceActiveFocus()
         }
         // One row tooltip for the whole list, OUTSIDE the clipped ListView
@@ -372,7 +375,7 @@ Item {
                 viewDim: list.height
 
                 function scrollIndexIntoView(i) {
-                    if (i < 0) return
+                    if (i < 0 || viewDim <= 0) return
                     var top = i * root._rowHeight
                     var bottom = top + root._rowHeight
                     if (top < offset) offset = top
@@ -393,20 +396,68 @@ Item {
     Tooltip { id: tt }
 
     readonly property int _rowHeight: root.size + 8
-    // Flip the list above the control when there isn't room below it, matching
-    // Tooltip.qml's viewport-flip behaviour.
-    readonly property bool _flipUp: {
-        var win = Window.window
-        if (!win) return false
-        var origin = root.mapToItem(win.contentItem, 0, 0)
-        var need = Math.min(Math.max(viewCount, searchable ? 1 : 0), maxVisibleItems) * _rowHeight
-                   + _headerH + 2 * theme.space1
-        return (origin.y + root.height + need > win.height) && (origin.y - need >= 0)
+    // Imperatively computed popup geometry (mapToItem() is not reactive to
+    // ancestor layout, scroll, or visibility changes in declarative bindings).
+    property bool _flipUp: false
+    property real _popupX: 0
+    property real _popupY: root.height
+    property real _popupW: Math.max(root.width, root.popupMinWidth)
+    property real _popupH: _wantPopupHeight()
+
+    function _wantPopupHeight() {
+        var space1 = (typeof theme !== "undefined" && theme) ? theme.space1 : 4
+        return Math.min(Math.max(root.viewCount, root.searchable ? 1 : 0),
+                        root.maxVisibleItems) * root._rowHeight
+               + root._headerH + 2 * space1
+    }
+
+    function _syncPopupSize(keepSide) {
+        if (typeof theme === "undefined" || !theme) return
+        if (listPopup.visible) {
+            _updatePopupGeometry(keepSide)
+        } else {
+            root._popupW = Math.max(root.width, root.popupMinWidth)
+            root._popupH = root._wantPopupHeight()
+        }
+    }
+
+    function _updatePopupGeometry(keepSide) {
+        if (typeof theme === "undefined" || !theme) return
+        var chromeH = root._headerH + 2 * theme.space1
+        var wantW = Math.max(root.width, root.popupMinWidth)
+        var wantH = root._wantPopupHeight()
+        var g = PopupPlacement.placeDropdown(root, root.Window.window, wantW, wantH, {
+            rowHeight: root._rowHeight,
+            chromeHeight: chromeH,
+            gap: 0,
+            edge: 2,
+            keepSide: !!keepSide,
+            preferFlipUp: root._flipUp
+        })
+        root._flipUp = g.flipUp
+        root._popupX = g.x
+        root._popupY = g.y
+        root._popupW = g.width
+        root._popupH = g.height
+    }
+
+    on_ViewIdxChanged: _syncPopupSize(true)
+    on_HeaderHChanged: _syncPopupSize(true)
+    onWidthChanged: _syncPopupSize(true)
+    onPopupMinWidthChanged: _syncPopupSize(true)
+    onMaxVisibleItemsChanged: _syncPopupSize(true)
+
+    Connections {
+        target: root.Window.window
+        enabled: listPopup.visible
+        function onWidthChanged() { root._updatePopupGeometry(false) }
+        function onHeightChanged() { root._updatePopupGeometry(false) }
     }
 
     // --- API ---------------------------------------------------------------
     function openList() {
         if (root.count === 0) return
+        root._updatePopupGeometry(false)
         listPopup.open()
     }
 

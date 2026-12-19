@@ -2,6 +2,7 @@ import QtQuick
 import QtQuick.Window
 import QtQuick.Controls as QC
 import "QmlBridge.js" as QmlBridge
+import "PopupPlacement.js" as PopupPlacement
 
 // GemSelect — Phase 5, ports GemSelectControl.lua (an EditControl with a
 // gem dropdown). The list, its matching (exact -> initials "ctf" -> prefix
@@ -82,6 +83,7 @@ FocusScope {
             if (rows[i].name === root.text) { selIndex = i + 1; break }
         }
         tip.hide()
+        listPopup.updateGeometry(false)
         listPopup.open()
         if (selIndex > 0) list.positionViewAtIndex(selIndex - 1, ListView.Center)
     }
@@ -299,26 +301,55 @@ FocusScope {
 
     Tooltip { id: tip; z: 200 }
 
-    // The dropdown: up to 15 rows of 16px below the control. A Popup so it
-    // draws in the window overlay above the rows below; it never takes focus
-    // (typing stays in the TextInput) and closes only through this file.
+    onRowsChanged: if (listPopup.visible) listPopup.updateGeometry(true)
+    onWidthChanged: if (listPopup.visible) listPopup.updateGeometry(true)
+
+    Connections {
+        target: root.Window.window
+        enabled: listPopup.visible
+        function onWidthChanged() { listPopup.updateGeometry(false) }
+        function onHeightChanged() { listPopup.updateGeometry(false) }
+    }
+
+    // The dropdown: up to 15 rows of 16px below (or flipped above) the control.
+    // A Popup so it draws in the window overlay above the rows below; it never
+    // takes focus (typing stays in the TextInput) and closes only through this file.
     QC.Popup {
         id: listPopup
         objectName: "pob.gemSelect.listPopup"
-        readonly property bool _flipUp: {
-            const win = root.Window.window
-            if (!win) return false
-            const p = root.mapToItem(win.contentItem, 0, root.height)
-            return (p.y + height) > win.height && root.mapToItem(win.contentItem, 0, 0).y >= height
+        property bool _flipUp: false
+        property real _popupX: 0
+        property real _popupY: root.height
+        property real _popupW: root.width
+        property real _popupH: 20
+
+        function updateGeometry(keepSide) {
+            const wantW = root.width
+            const wantH = Math.max(1, Math.min(15, root.rows.length || 1)) * 16 + 4
+            const g = PopupPlacement.placeDropdown(root, root.Window.window, wantW, wantH, {
+                rowHeight: 16,
+                chromeHeight: 4,
+                gap: 0,
+                edge: 2,
+                keepSide: !!keepSide,
+                preferFlipUp: listPopup._flipUp
+            })
+            listPopup._flipUp = g.flipUp
+            listPopup._popupX = g.x
+            listPopup._popupY = g.y
+            listPopup._popupW = g.width
+            listPopup._popupH = g.height
         }
-        x: 0
-        y: _flipUp ? -height : root.height
-        width: root.width
-        height: Math.max(1, Math.min(15, root.rows.length || 1)) * 16 + 4
+
+        x: _popupX
+        y: _popupY
+        width: _popupW
+        height: _popupH
         padding: 0
         focus: false
         modal: false
         closePolicy: QC.Popup.NoAutoClose
+        onAboutToShow: updateGeometry(false)
         onClosed: { rowTip.hide(); tip.hide() }
 
         background: Rectangle {
