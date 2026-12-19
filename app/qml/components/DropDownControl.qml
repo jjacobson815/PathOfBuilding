@@ -297,8 +297,8 @@ Item {
                         hoverEnabled: true
                         onClicked: {
                             if (!row.rowEnabled) return
-                            root._pick(row.orig)
-                            listPopup.close()
+                            if (root._pick(row.orig))
+                                listPopup.close()
                         }
                         onContainsMouseChanged: {
                             if (!root.tooltipForItem) return
@@ -332,8 +332,8 @@ Item {
                 Keys.onPressed: (event) => {
                     if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter) {
                         if (list.currentIndex >= 0 && list.currentIndex < root.viewCount) {
-                            root._pick(root._viewIdx[list.currentIndex])
-                            listPopup.close()
+                            if (root._pick(root._viewIdx[list.currentIndex]))
+                                listPopup.close()
                         }
                         event.accepted = true
                     } else if (event.key === Qt.Key_Escape) {
@@ -482,9 +482,16 @@ Item {
     }
 
     // --- internals ---------------------------------------------------------
+    function _isItemEnabled(i) {
+        if (i < 0 || i >= root.count) return false
+        return root.itemEnabled ? root.itemEnabled(root.model[i], i) : true
+    }
+
     function _pick(i) {
+        if (!root._isItemEnabled(i)) return false
         root.currentIndex = i
         root.selected(i)
+        return true
     }
 
     function _typeAhead(ch) {

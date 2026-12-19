@@ -46,6 +46,7 @@ Item {
             dd.maxVisibleItems = 12
             dd.searchable = false
             dd.controlEnabled = true
+            dd.itemEnabled = null
             dd.model = ["Alpha", "Beta", "Gamma", "Deadeye", "Deadly Ailments"]
             dd.currentIndex = 0
             selectedSpy.clear()
@@ -204,6 +205,95 @@ Item {
             tryCompare(dd, "open", false)
 
             Oracle.assertZeroWarnings(tc, uiTest, "DropDownControl AC-06")
+        }
+
+        function test_ac07_disabled_wheel_rejected_in_place() {
+            dd.currentIndex = 2
+            dd.itemEnabled = function (item, index) { return index !== 1 }
+            selectedSpy.clear()
+            mouseMove(dd, dd.width / 2, dd.height / 2)
+            mouseWheel(dd, dd.width / 2, dd.height / 2, 0, 120)
+            wait(10)
+            compare(dd.currentIndex, 2, "Wheeling onto disabled index 1 must keep currentIndex at 2")
+            compare(selectedSpy.count, 0, "Wheeling onto disabled index 1 must emit no selected signal")
+            Oracle.assertZeroWarnings(tc, uiTest, "DropDownControl disabled wheel")
+        }
+
+        function test_ac08_disabled_filtered_return_and_enter_rejected() {
+            var keys = [Qt.Key_Return, Qt.Key_Enter]
+            var names = ["Return", "Enter"]
+            for (var k = 0; k < keys.length; k++) {
+                dd.closeList()
+                dd.searchable = true
+                dd.currentIndex = 0
+                dd.itemEnabled = function (item, index) { return index !== 3 }
+                selectedSpy.clear()
+                mouseClick(dd)
+                tryCompare(dd, "open", true)
+                keyClick(Qt.Key_D)
+                keyClick(Qt.Key_E)
+                keyClick(Qt.Key_A)
+                keyClick(Qt.Key_D)
+                wait(10)
+                compare(dd.viewCount, 2)
+                compare(dd._viewIdx[0], 3, "First match for 'dead' must target original index 3")
+                var list = Oracle.findRequired(tc, uiTest, container.Window.window, "pob.dropdown.list")
+                compare(list.currentIndex, 0)
+                keyClick(keys[k])
+                wait(10)
+                compare(dd.currentIndex, 0, "Filtered " + names[k] + " on disabled index 3 must keep currentIndex at 0")
+                compare(selectedSpy.count, 0, "Filtered " + names[k] + " on disabled index 3 must emit no selected signal")
+                compare(dd.open, true, "Filtered " + names[k] + " on disabled index 3 must keep popup open")
+                dd.closeList()
+                tryCompare(dd, "open", false)
+            }
+            Oracle.assertZeroWarnings(tc, uiTest, "DropDownControl disabled filtered keyboard")
+        }
+
+        function test_ac09_disabled_click_rejected_in_place() {
+            dd.currentIndex = 0
+            dd.itemEnabled = function (item, index) { return index !== 2 }
+            selectedSpy.clear()
+            mouseClick(dd)
+            tryCompare(dd, "open", true)
+            var list = Oracle.findRequired(tc, uiTest, container.Window.window, "pob.dropdown.list")
+            mouseClick(list, list.width / 2, dd._rowHeight * 2 + dd._rowHeight / 2)
+            wait(10)
+            compare(dd.currentIndex, 0, "Clicking disabled row 2 must keep currentIndex at 0")
+            compare(selectedSpy.count, 0, "Clicking disabled row 2 must emit no selected signal")
+            compare(dd.open, true, "Clicking disabled row 2 must keep popup open")
+            Oracle.assertZeroWarnings(tc, uiTest, "DropDownControl disabled click")
+        }
+
+        function test_ac10_enabled_filtered_pick_with_disabled_neighbor() {
+            dd.searchable = true
+            dd.currentIndex = 0
+            dd.itemEnabled = function (item, index) { return index !== 3 }
+            selectedSpy.clear()
+            mouseClick(dd)
+            tryCompare(dd, "open", true)
+            keyClick(Qt.Key_D)
+            keyClick(Qt.Key_E)
+            keyClick(Qt.Key_A)
+            keyClick(Qt.Key_D)
+            wait(10)
+            compare(dd.viewCount, 2)
+            compare(dd._viewIdx[0], 3)
+            compare(dd._viewIdx[1], 4)
+            var list = Oracle.findRequired(tc, uiTest, container.Window.window, "pob.dropdown.list")
+            list.currentIndex = 1
+            wait(10)
+            keyClick(Qt.Key_Return)
+            tryCompare(dd, "open", false)
+            compare(dd.currentIndex, 4, "Enabled filtered pick must commit original index 4")
+            compare(selectedSpy.count, 1)
+            compare(selectedSpy.signalArguments[0][0], 4)
+            // Direct assignment stays silent
+            dd.currentIndex = 1
+            wait(10)
+            compare(dd.currentIndex, 1)
+            compare(selectedSpy.count, 1)
+            Oracle.assertZeroWarnings(tc, uiTest, "DropDownControl enabled filtered pick")
         }
     }
 }
