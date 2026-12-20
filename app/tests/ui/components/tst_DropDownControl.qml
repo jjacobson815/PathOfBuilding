@@ -108,11 +108,18 @@ Item {
             compare(selectedSpy.count, 1)
             compare(selectedSpy.signalArguments[0][0], 1)
 
-            // Clamp at 0
-            mouseWheel(dd, dd.width / 2, dd.height / 2, 0, 120)
+            // Reaching zero emits the new index once.
             mouseWheel(dd, dd.width / 2, dd.height / 2, 0, 120)
             wait(10)
             compare(dd.currentIndex, 0)
+            compare(selectedSpy.count, 2)
+            compare(selectedSpy.signalArguments[1][0], 0)
+
+            // A further tick at the lower bound must stay silent.
+            mouseWheel(dd, dd.width / 2, dd.height / 2, 0, 120)
+            wait(10)
+            compare(dd.currentIndex, 0)
+            compare(selectedSpy.count, 2)
             Oracle.assertZeroWarnings(tc, uiTest, "DropDownControl AC-04")
         }
 
