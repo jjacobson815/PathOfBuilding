@@ -25,6 +25,20 @@ Item {
         }
     }
 
+    Component {
+        id: boundDropDown
+
+        Widgets.DropDownControl {
+            property int sourceIndex: 1
+            property int selectionCount: 0
+            x: 300
+            width: 200
+            model: ["Alpha", "Beta", "Gamma"]
+            currentIndex: sourceIndex
+            onSelected: selectionCount++
+        }
+    }
+
     SignalSpy {
         id: selectedSpy
         target: dd
@@ -96,6 +110,28 @@ Item {
             compare(dd.currentIndex, 1)
             compare(selectedSpy.count, 0)
             Oracle.assertZeroWarnings(tc, uiTest, "DropDownControl AC-03")
+        }
+
+        function test_ac03_declarative_binding_silence() {
+            var bound = createTemporaryObject(boundDropDown, container)
+            verify(bound !== null)
+            var value = Oracle.findRequired(tc, uiTest, bound, "pob.dropdown.value")
+
+            function checkSelection(index, label) {
+                wait(10)
+                compare(bound.currentIndex, index)
+                compare(value.sourceText, label)
+                compare(bound.selectionCount, 0, "Binding to index " + index + " must stay silent")
+            }
+
+            checkSelection(1, "Beta")
+            bound.sourceIndex = 2
+            checkSelection(2, "Gamma")
+            bound.sourceIndex = 0
+            checkSelection(0, "Alpha")
+            bound.sourceIndex = 1
+            checkSelection(1, "Beta")
+            Oracle.assertZeroWarnings(tc, uiTest, "DropDownControl AC-03 binding")
         }
 
         function test_ac04_mouse_wheel() {
