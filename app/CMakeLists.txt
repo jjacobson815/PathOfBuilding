@@ -172,7 +172,8 @@ install(CODE "set(CMAKE_INSTALL_ALWAYS ON)")
 install(TARGETS pob-qt RUNTIME DESTINATION dist)
 install(DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/lua DESTINATION dist
         FILES_MATCHING PATTERN "*.lua")
-install(DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/../src DESTINATION dist)
+# Repository files only: a working checkout also holds local files under src/.
+install(SCRIPT ${CMAKE_CURRENT_SOURCE_DIR}/pack-src.cmake)
 install(DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/../runtime/lua DESTINATION dist/runtime)
 install(DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/../runtime/SimpleGraphic/Fonts
         DESTINATION dist/runtime/SimpleGraphic)

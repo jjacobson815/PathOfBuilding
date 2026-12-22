@@ -33,6 +33,7 @@ command -v windeployqt.exe >/dev/null || { echo "windeployqt.exe not on PATH (se
 echo "[deploy] 1/4 cmake --install -> $DIST"
 CMAKE_INSTALL_ALWAYS=1 cmake --install "$BUILD" --prefix "$DIST/.." >/dev/null    # lays out exe, lua, src, runtime (+ lua-utf8/lua51 via install rule)
 cp -f "$BUILD/pob-qt.exe" "$DIST/pob-qt.exe"               # force-copy so dist is never stale vs build
+bash "$ROOT/app/check-dist.sh" "$DIST"
 
 echo "[deploy] 2/4 windeployqt (Qt6 DLLs + qml modules + plugins, Fusion style)"
 windeployqt.exe --qmldir "$ROOT/app/qml" --no-translations "$DIST/pob-qt.exe" >/dev/null
@@ -127,6 +128,9 @@ echo "[deploy] verifying with a clean-PATH smoke test (no mingw on PATH)..."
 # --capture writes relative to the engine cwd (dist/src), so use a bare dir name.
 ( unset QML_IMPORT_PATH QT_PLUGIN_PATH; PATH="/c/Windows/System32:/c/Windows" \
     "$DIST/pob-qt.exe" --capture _deploycheck >/dev/null 2>&1 ) || true
+# With POB_DEV_MODE=1 the app keeps its settings and builds in its own folder.
+# check-dist.sh passed before this run, so those two are the smoke test's own.
+rm -rf "$DIST/src/Settings.xml" "$DIST/src/Builds"
 if grep -Eq "viewList count=(8|9|10)" "$DIST/src/_deploycheck/_status.log" 2>/dev/null; then
     rm -rf "$DIST/src/_deploycheck"
     echo "[deploy] OK — standalone dist boots the engine with no mingw on PATH: $DIST"
@@ -154,3 +158,5 @@ else
     echo "$https_out" | grep -iE "tlsCa|SSL CA cert" >&2 || true
     exit 1
 fi
+
+bash "$ROOT/app/check-dist.sh" "$DIST"

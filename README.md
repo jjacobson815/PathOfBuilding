@@ -50,6 +50,7 @@ Head over to the [GitHub Releases](https://github.com/jjacobson815/PathOfBuildin
   PATH="/c/msys64/mingw64/bin:$PATH" ninja -C build-win
   bash app/deploy-win-standalone.sh        # creates self-contained dist/
   bash app/installer/build-installer.sh    # creates dist-installer/PathOfBuilding-Qt-Setup-*.exe
+  bash app/installer/build-portable.sh     # creates dist-installer/PathOfBuilding-Qt-Portable-*.zip
   ```
 * **Linux:**
   ```bash

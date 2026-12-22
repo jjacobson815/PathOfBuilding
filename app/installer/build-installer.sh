@@ -59,6 +59,7 @@ if [ "$tree_count" -lt 39 ]; then
     exit 1
 fi
 echo "[installer] Verified $tree_count TreeData directories in $DIST/src/TreeData"
+bash "$ROOT/app/check-dist.sh" "$DIST"
 
 if [ -z "$APP_VERSION" ]; then
     APP_VERSION="$(sed -n 's/.*<Version number="\([^"]*\)".*/\1/p' "$ROOT/manifest.xml" | head -n1)"
