@@ -67,6 +67,19 @@ Item {
             wait(10)
         }
 
+        // Open the list with search on, start from index 2 so an unwanted jump
+        // to the first row or first match is visible, then type `text`.
+        function openSearch(text) {
+            dd.searchable = true
+            dd.currentIndex = 2
+            selectedSpy.clear()
+            mouseClick(dd)
+            tryCompare(dd, "open", true)
+            for (var i = 0; i < text.length; i++)
+                keyClick(text.charAt(i))
+            wait(10)
+        }
+
         function test_ac01_initial_render_and_empty_map_safety() {
             Oracle.findRequired(tc, uiTest, dd, "pob.dropdown.root")
             var val = Oracle.findRequired(tc, uiTest, dd, "pob.dropdown.value")
@@ -175,6 +188,57 @@ Item {
             compare(selectedSpy.count, 1)
             compare(selectedSpy.signalArguments[0][0], 3)
             Oracle.assertZeroWarnings(tc, uiTest, "DropDownControl AC-05")
+        }
+
+        function test_ac05_no_match_enter_changes_nothing() {
+            var keys = [Qt.Key_Return, Qt.Key_Enter]
+            var names = ["Return", "Enter"]
+            for (var k = 0; k < keys.length; k++) {
+                openSearch("zz")
+                compare(dd.viewCount, 0, "'zz' must match nothing")
+                keyClick(keys[k])
+                wait(10)
+                compare(dd.currentIndex, 2, names[k] + " with no matches must keep currentIndex at 2")
+                compare(selectedSpy.count, 0, names[k] + " with no matches must emit no selected signal")
+                compare(dd.open, true, names[k] + " with no matches must keep the popup open")
+                dd.closeList()
+                tryCompare(dd, "open", false)
+            }
+            Oracle.assertZeroWarnings(tc, uiTest, "DropDownControl no-match Enter")
+        }
+
+        function test_ac05_backspace_restores_matches() {
+            openSearch("deadz")
+            compare(dd.viewCount, 0, "'deadz' must match nothing")
+            keyClick(Qt.Key_Backspace)
+            wait(10)
+            compare(dd.viewCount, 2, "Backspace to 'dead' must restore both matches")
+            compare(dd._viewIdx[0], 3)
+            compare(dd._viewIdx[1], 4)
+            compare(dd.currentIndex, 2, "Backspace must not change the selection")
+            compare(selectedSpy.count, 0, "Backspace must emit no selected signal")
+            keyClick(Qt.Key_Return)
+            tryCompare(dd, "open", false)
+            compare(dd.currentIndex, 3, "Return after Backspace must pick the first match")
+            compare(selectedSpy.count, 1)
+            compare(selectedSpy.signalArguments[0][0], 3)
+            Oracle.assertZeroWarnings(tc, uiTest, "DropDownControl Backspace recovery")
+        }
+
+        function test_ac05_escape_clears_search_before_closing() {
+            openSearch("dead")
+            compare(dd.viewCount, 2)
+            keyClick(Qt.Key_Escape)
+            wait(10)
+            compare(dd.open, true, "First Escape must keep the popup open")
+            compare(dd.viewCount, 5, "First Escape must restore the full list")
+            compare(dd.currentIndex, 2, "First Escape must keep currentIndex at 2")
+            compare(selectedSpy.count, 0, "First Escape must emit no selected signal")
+            keyClick(Qt.Key_Escape)
+            tryCompare(dd, "open", false)
+            compare(dd.currentIndex, 2, "Second Escape must keep currentIndex at 2")
+            compare(selectedSpy.count, 0, "Second Escape must emit no selected signal")
+            Oracle.assertZeroWarnings(tc, uiTest, "DropDownControl Escape order")
         }
 
         function test_ac06_viewport_flip_and_clamping() {
