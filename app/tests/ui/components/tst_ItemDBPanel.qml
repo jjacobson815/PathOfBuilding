@@ -35,6 +35,35 @@ Item {
             wait(10)
         }
 
+        // The lists are fully loaded first: while one is still loading, the step
+        // timer refreshes the panel anyway and hides a missed refresh.
+        function test_ac02_switch_shows_the_chosen_list() {
+            var selectDB = Oracle.findRequired(tc, uiTest, panel, "pob.itemDB.selectDB")
+            var has = function (name) { return panel.rows.some(function (r) { return r.name.indexOf(name) >= 0 }) }
+            var loaded = function () { return !panel.st.building && panel.rows.length > 0 }
+            tryVerify(loaded, 90000)
+            verify(has("Berek's Grip"))
+            var unique = panel.rows.length
+            for (var round = 0; round < 2; round++) {       // the second round has every list ready
+                selectDB.selected(1)
+                compare(panel.which, "rare")
+                compare(panel.st.which, "rare")
+                tryVerify(loaded, 60000)
+                verify(!has("Berek's Grip"), "Rare Templates shows no uniques")
+                selectDB.selected(2)
+                compare(panel.which, "viscera")
+                compare(panel.st.which, "viscera")
+                tryVerify(loaded, 60000)
+                verify(has("Greater Chimeral Eye") && !has("Berek's Grip"), "Viscera shows only Viscera")
+                selectDB.selected(0)
+                compare(panel.which, "unique")
+                compare(panel.st.which, "unique")
+                tryVerify(loaded, 60000)
+                compare(panel.rows.length, unique)
+            }
+            Oracle.assertZeroWarnings(tc, uiTest, "ItemDBPanel list switch")
+        }
+
         function test_all_ac() {
             var selectDB = Oracle.findRequired(tc, uiTest, panel, "pob.itemDB.selectDB")
             Oracle.findRequired(tc, uiTest, panel, "pob.itemDB.slotDrop")

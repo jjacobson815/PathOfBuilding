@@ -87,7 +87,7 @@ flowchart TD
 
 ## 5. Testable Acceptance Criteria (Qt6::QuickTest)
 *   **AC-01 (Initial Render & Zero Warnings):** Mounting `ItemDBPanel` renders the Uniques database filter dropdowns and starts `stepTimer` without QML errors.
-*   **AC-02 (Database Switching):** Changing `selectDB` to "Rare Templates" or "Viscera" hides unique-specific dropdowns (sort, league, req, obtain) and adjusts `listTop` from 104 px to 64 px. "Viscera" lists `main.visceraDB`.
+*   **AC-02 (Database Switching):** Changing `selectDB` to "Rare Templates" or "Viscera" hides unique-specific dropdowns (sort, league, req, obtain) and adjusts `listTop` from 104 px to 64 px. "Viscera" lists `main.visceraDB`. The list shows the chosen database at once, also when the previous list had finished loading.
 *   **AC-03 (Primary User Flow - Search & Filter):** Typing in `searchEdit` invokes `pob_itemsDBSetFilter("search", text)`, starts `stepTimer`, and populates matching item rows.
 *   **AC-04 (Double-Click Edit Flow):** Double-clicking an item in `dbList` invokes `pob_itemsOpenForEdit()`, loads the item into the display pane, and emits `requestEdit()`.
 *   **AC-05 (Shortcut Focus Handling):** Calling `focusSearch()` focuses and selects all text in `searchEdit`; calling it while already focused toggles `selectDB`.

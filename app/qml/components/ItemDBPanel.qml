@@ -32,8 +32,10 @@ Item {
     function call(name, args) { return luaEngine.invoke(name, args || []) }
 
     function refresh() {
-        const s = call("pob_itemsDBState", [which])
-        st = s ? s : ({})
+        st = call("pob_itemsDBState", [which]) || ({})
+        // The "Import from:" switch may just have moved: `which` follows
+        // st.selectDB, so read the list it points at now.
+        if (st.which && st.which !== which) st = call("pob_itemsDBState", [which]) || ({})
         _push()
         if (st.building && visible && !stepTimer.running) stepTimer.start()
     }
