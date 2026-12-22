@@ -73,6 +73,7 @@ local HEADER_ART = {
     MAGIC  = { left = "Assets/itemsheadermagicleft.png",  middle = "Assets/itemsheadermagicmiddle.png",  right = "Assets/itemsheadermagicright.png",  height = 38, sideWidth = 32, allowInfluence = true },
     NORMAL = { left = "Assets/itemsheaderwhiteleft.png",  middle = "Assets/itemsheaderwhitemiddle.png",  right = "Assets/itemsheaderwhiteright.png",  height = 38, sideWidth = 32, allowInfluence = true },
     GEM    = { left = "Assets/itemsheadergemleft.png",    middle = "Assets/itemsheadergemmiddle.png",    right = "Assets/itemsheadergemright.png",    height = 38, sideWidth = 33, allowInfluence = false },
+    VISCERA = { left = "Assets/itemsheadervisceraleft.png", middle = "Assets/itemsheadervisceramiddle.png", right = "Assets/itemsheadervisceraright.png", height = 38, sideWidth = 38, allowInfluence = false },
 }
 
 local POB_DIGIT_CSS = {
@@ -187,20 +188,31 @@ local function slotShown(slot)
     return ok and shown and true or false
 end
 
+-- Ids worn in any active slot (ItemSlotControl:UpdateEquippedDetails).
+local function equippedIds(it)
+    local worn = { }
+    for _, slot in ipairs(it.orderedSlots) do
+        if not slot.inactive then worn[slot.selItemId or 0] = true end
+    end
+    return worn
+end
+
 -- Candidate rows for one slot, in ALL-ITEMS-LIST order. ItemSlotControl:
 -- Populate builds `items`/`list` from pairs(items), whose order is not stable.
-local function slotOptions(it, slot)
-    local out = { { id = 0, label = "None" } }
+-- `detail` is shown in the open list only (hideSelDetail).
+local function slotOptions(it, slot, worn)
+    local out = { { id = 0, label = "None", detail = "" } }
     for _, id in ipairs(it.itemOrderList) do
         local item = it.items[id]
         if item and it:IsItemValidForSlot(item, slot.slotName) then
-            out[#out + 1] = { id = id, label = (colorCodes[item.rarity] or "^7") .. item.name }
+            out[#out + 1] = { id = id, label = (colorCodes[item.rarity] or "^7") .. item.name,
+                              detail = worn[id] and "^8(equipped)" or "" }
         end
     end
     return out
 end
 
-local function slotRecord(it, slot)
+local function slotRecord(it, slot, worn)
     local item = it.items[slot.selItemId or 0]
     local rec = {
         slotName = slot.slotName,
@@ -217,7 +229,7 @@ local function slotRecord(it, slot)
         shown = slotShown(slot),
         isFlask = slot.controls and slot.controls.activate ~= nil or false,
         flaskActive = slot.active and true or false,
-        options = slotOptions(it, slot),
+        options = slotOptions(it, slot, worn),
     }
     return rec
 end
@@ -248,8 +260,9 @@ function pob_itemsGetState()
     -- it here or socket `inactive` / "Socket #n" labels stay stale.
     it:UpdateSockets()
     local slots = { }
+    local worn = equippedIds(it)
     for _, slot in ipairs(it.orderedSlots) do
-        slots[#slots + 1] = slotRecord(it, slot)
+        slots[#slots + 1] = slotRecord(it, slot, worn)
     end
     local activeIdx = 1
     for i, id in ipairs(it.itemSetOrderList) do
@@ -486,23 +499,33 @@ function pob_itemsRedo()
 end
 
 ---------------------------------------------------------------------------
--- 6.2 Lists: all items (ItemListControl), Uniques / Rare Templates DB
+-- 6.2 Lists: all items (ItemListControl), Uniques / Rare Templates / Viscera DB
 -- (ItemDBControl), shared items + shared item sets (SharedItemListControl,
 -- SharedItemSetListControl). Drag-drop payloads are { kind, key }:
 --   "item"   key = item id (itemsTab.items)
 --   "unique" key = item name (main.uniqueDB.list is keyed by name)
 --   "rare"   key = item name (main.rareDB.list)
+--   "viscera" key = item name (main.visceraDB.list)
 --   "shared" key = 1-based index into main.sharedItemList
 -- DB and shared items are never mutated: every path that adds one to the
 -- build copies it with new("Item"):Item(raw) first, as legacy does.
 ---------------------------------------------------------------------------
 
+-- Item database kinds. The name is both main.<name> (the data) and
+-- itemsTab.controls.<name> (its live legacy list, ItemsTab.lua:323-341).
+local DB_NAMES = { unique = "uniqueDB", rare = "rareDB", viscera = "visceraDB" }
+
 local function resolve(it, kind, key)
     if kind == "display" then return it.displayItem end
     if kind == "item" then return it.items[tonumber(key) or -1] end
-    if kind == "unique" then return main.uniqueDB.list[key] end
-    if kind == "rare" then return main.rareDB.list[key] end
+    if DB_NAMES[kind] then return main[DB_NAMES[kind]].list[key] end
     if kind == "shared" then return main.sharedItemList[tonumber(key) or -1] end
+end
+
+-- Row icon by item type (ItemsTab:GetItemIcon) as a file path; "" = none.
+local function itemIcon(it, item)
+    local image = it:GetItemIcon(item)
+    return image and image.fileName and (_SRC_DIR .. "/" .. image.fileName) or ""
 end
 
 -- All-items rows: ItemListControl:GetRowValue adds "(Unused)" / "(Used in ..)".
@@ -512,7 +535,7 @@ local function itemRows(it)
     for i, id in ipairs(it.itemOrderList) do
         local item = it.items[id]
         if item then
-            rows[#rows + 1] = { key = id, label = ilc:GetRowValue(1, i, id), name = item.name }
+            rows[#rows + 1] = { key = id, label = ilc:GetRowValue(1, i, id), name = item.name, icon = itemIcon(it, item) }
         end
     end
     return rows
@@ -899,7 +922,7 @@ function pob_itemsTooltip(kind, key, shift)
     local bm, it = ctx()
     local item = it and resolve(it, kind, key)
     if not item then return { lines = { }, children = { } } end
-    local dbMode = (kind == "unique" or kind == "rare") or nil
+    local dbMode = DB_NAMES[kind] and true or nil
     return withKeys({ SHIFT = shift and true or false }, tipData, function(tip)
         it:AddItemTooltip(tip, item, nil, dbMode)
     end)
@@ -921,7 +944,7 @@ function pob_itemsCtrlClick(kind, key, shift)
         it:AddUndoState()
         bm.buildFlag = true
         return done({ slotName = slotName }, EMIT_TREE)
-    elseif kind == "unique" or kind == "rare" then
+    elseif DB_NAMES[kind] then
         local newItem = new("Item"):Item(item.raw)
         newItem:NormaliseQuality()
         it:AddItem(newItem, true)
@@ -969,7 +992,7 @@ function pob_itemsCopy(kind, key)
     local bm, it = ctx()
     local item = it and resolve(it, kind, key)
     if not item then return fail("no such item") end
-    local raw = (kind == "unique" or kind == "rare") and item.raw or item:BuildRaw()
+    local raw = DB_NAMES[kind] and item.raw or item:BuildRaw()
     Copy((raw:gsub("\n", "\r\n")))
     return { ok = true }
 end
@@ -1270,7 +1293,7 @@ function pob_itemsDeleteSharedSet(index)
     return { ok = true }
 end
 
--- Uniques / Rare Templates DB (ItemDBControl). Filters are the LIVE legacy
+-- Uniques / Rare Templates / Viscera DB (ItemDBControl). Filters are the LIVE legacy
 -- controls (selIndex / search.buf); the list is legacy's ListBuilder
 -- coroutine, pumped by pob_itemsDBStep because its only driver,
 -- ItemDBControl:Draw, never runs in the host.
@@ -1279,7 +1302,7 @@ local DB_FILTERS = { "slot", "type", "sort", "league", "requirement", "obtainabl
 local function dbCtl(which)
     local bm, it = ctx()
     if not it then return nil end
-    return which == "rare" and it.controls.rareDB or it.controls.uniqueDB, it, bm
+    return it.controls[DB_NAMES[which] or DB_NAMES.unique], it, bm
 end
 
 local function dbBuilding(db, it)
@@ -1309,20 +1332,21 @@ function pob_itemsDBState(which)
     end
     if not res.building then
         for i, item in ipairs(db.list) do
-            res.rows[i] = { key = item.name, label = db:GetRowValue(1, i, item), name = item.name }
+            res.rows[i] = { key = item.name, label = db:GetRowValue(1, i, item), name = item.name, icon = itemIcon(it, item) }
         end
     end
     return res
 end
 
 -- Set one filter. `name` is a DB_FILTERS dropdown (1-based index), "search"
--- (text) or "selectDB" (the Uniques / Rare Templates switch, 1 or 2). Each
+-- (text) or "selectDB" (the Uniques / Rare Templates / Viscera switch, 1-3). Each
 -- mirrors the control's own callback: listBuildFlag, or SetSortMode.
 function pob_itemsDBSetFilter(which, name, value)
     local db, it = dbCtl(which)
     if not db then return fail("no build") end
     if name == "selectDB" then
-        it.controls.selectDB.selIndex = (tonumber(value) == 2) and 2 or 1
+        local sel = tonumber(value)
+        it.controls.selectDB.selIndex = it.controls.selectDB.list[sel or 0] and sel or 1
         return { ok = true }
     elseif name == "search" then
         db.controls.search.buf = tostring(value or "")
@@ -1947,6 +1971,9 @@ local function makeCraftItem(it, rarityIdx, title, typeIdx, baseIdx)
             raritySel = 2
         end
     end
+    if base.base.type == "Viscera" then
+        raritySel = 1
+    end
     if raritySel == 2 or raritySel == 3 then
         item.crafted = true
     end
@@ -2432,6 +2459,53 @@ function pob_selftestItemsLists()
         local rr = dbRun("rare", 20000)
         local rst = pob_itemsDBState("rare")
         res.rareDBOk = rr.error == nil and not rst.loading and #rst.rows > 0 and rst.filters.league == nil
+
+        -- Viscera DB (3.30 Wickerman items): same filters as Rare Templates.
+        -- dbKindsMatch fails if the official selector ever gains another list.
+        res.dbKindsMatch = #it.controls.selectDB.list == 3
+        local vr = dbRun("viscera", 20000)
+        local vst = pob_itemsDBState("viscera")
+        res.visceraDBOk = vr.error == nil and not vst.loading and #vst.rows > 0 and vst.filters.league == nil
+            and main.visceraDB.list[vst.rows[1].key] ~= nil
+        res.visceraSelectOk = pob_itemsDBSetFilter("viscera", "selectDB", 3).ok and it.controls.selectDB.selIndex == 3
+            and pob_itemsDBSetFilter("viscera", "selectDB", 9).ok and it.controls.selectDB.selIndex == 1
+        local eyeKey
+        for name in pairs(main.visceraDB.list) do
+            if name:find("Greater Chimeral Eye", 1, true) then eyeKey = name end
+        end
+        local eyeTip = pob_itemsTooltip("viscera", eyeKey, false)
+        res.visceraSkillOk = linesText(eyeTip.lines):find("Petrification Statue", 1, true) ~= nil
+        res.visceraHeaderOk = eyeTip.header == "VISCERA" and eyeTip.showHeaderArt == true
+        for _, side in ipairs({ "Left", "Middle", "Right" }) do
+            local img = NewImageHandle()
+            img:Load(eyeTip["header" .. side] or "")
+            if img:ImageSize() == 0 then res.visceraHeaderOk = false end
+        end
+        local vc = pob_itemsCtrlClick("viscera", eyeKey, false)
+        res.visceraCopyOk = vc.ok and it.items[vc.itemId] ~= nil and it.items[vc.itemId].type == "Viscera"
+            and it.items[vc.itemId] ~= main.visceraDB.list[eyeKey] and main.visceraDB.list[eyeKey].id == nil
+        copied = nil
+        pob_itemsCopy("viscera", eyeKey)
+        res.visceraCopyRaw = copied ~= nil and copied:find("Greater Chimeral Eye", 1, true) ~= nil
+
+        -- Item type icons (ItemsTab:GetItemIcon): build and DB rows; no icon for a type without one.
+        res.rowIconOk = (row(ring.id).icon or ""):match("Assets/icon_ring%.png$") ~= nil
+        res.dbIconOk = (sorted[1].icon or ""):match("Assets/icon_belt%.png$") ~= nil
+        res.noIconOk = vst.rows[1].icon == ""
+
+        -- "(equipped)": the ring worn in Ring 2 is marked in Ring 1's choices, the spare one is not.
+        local spare = add("Rarity: Rare\nLT Spare Ring\nGold Ring\n")
+        it.slots["Ring 2"]:SetSelItemId(ring.id)
+        it:PopulateSlots()
+        local worn, unworn
+        for _, s in ipairs(pob_itemsGetState().slots) do
+            if s.slotName == "Ring 1" then
+                for _, o in ipairs(s.options) do
+                    if o.id == ring.id then worn = o.detail elseif o.id == spare.id then unworn = o.detail end
+                end
+            end
+        end
+        res.equippedDetailOk = worn == "^8(equipped)" and unworn == ""
 
         -- Minion dropdown drop: a DB item is copied into the given set.
         local ns = pob_itemsNewSet("LT Minion")
@@ -2950,6 +3024,13 @@ function pob_selftestItemsCraftNew()
         end
 
         -- Type switch updates base list and resets baseSel to 1; bad type refused.
+        -- Viscera has no rarity: whatever is picked, the result is a plain NORMAL item.
+        local visceraType
+        for i, t in ipairs(init.types) do if t:find("^Viscera") then visceraType = visceraType or i end end
+        local crViscera = visceraType and pob_itemsCraftNewCreate(3, "ST Viscera", visceraType, 1) or { }
+        res.visceraCraftOk = crViscera.ok == true and it.displayItem ~= nil and it.displayItem.type == "Viscera"
+            and it.displayItem.rarity == "NORMAL" and not it.displayItem.crafted
+
         local beltType = findType("Belt")
         local swordType = findType("One Handed Sword")
         local flaskType = findType("Flask: Life")

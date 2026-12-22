@@ -3,7 +3,7 @@ import "StatDiff.js" as StatDiff
 import "QmlBridge.js" as QmlBridge
 
 // ItemDBPanel — Phase 6 Part 6.2: the "Import from:" Uniques / Rare
-// Templates switch plus one ItemDBControl (ItemDBControl.lua): slot / type
+// Templates / Viscera switch plus one ItemDBControl (ItemDBControl.lua): slot / type
 // filters, for uniques also sort / league / requirement / obtainable, and the
 // search box + search mode, over the DB list.
 //
@@ -22,7 +22,7 @@ Item {
     id: root
 
     property var st: ({})
-    readonly property string which: st.selectDB === 2 ? "rare" : "unique"
+    readonly property string which: ["unique", "rare", "viscera"][(st.selectDB || 1) - 1] || "unique"
     readonly property bool isUnique: which === "unique"
     readonly property var rows: st ? QmlBridge.toArray(st.rows) : []
     readonly property int listTop: isUnique ? 104 : 64
@@ -110,7 +110,7 @@ Item {
         x: 96
         anchors.verticalCenter: selectLbl.verticalCenter
         width: 150; height: 18
-        model: ["Uniques", "Rare Templates"]
+        model: ["Uniques", "Rare Templates", "Viscera"]
         onSelected: function (i) { root.setFilter("selectDB", i + 1) }
     }
 
@@ -186,6 +186,7 @@ Item {
         width: 360
         height: Math.max(40, Math.min(root.isUnique ? 244 : 260, root.height - root.listTop))
         rows: root.st.building ? [] : root.rows
+        iconSpace: true
         defaultText: root.st.text || ""
         dragKind: root.which
         tooltipFn: function (i, tt, shift) {

@@ -323,6 +323,7 @@ Item {
                                 objectName: "pob.items.drop_slot"
                                 x: 110; width: 274; height: 20
                                 controlEnabled: !!(rec && rec.options.length > 1)
+                                detailFor: function (option) { return option ? option.detail : "" }
                                 tooltipFunc: function (tt) {
                                     if (!rec || rec.selItemId === 0) return
                                     StatDiff.fillFromLines(tt, itemsView.call("pob_itemsSlotTooltip", [rec.slotName, rec.selItemId, false]))
@@ -410,7 +411,8 @@ Item {
             rows: itemsView.itemRows
             dragKind: "item"
             reorderable: true
-            acceptKinds: ["unique", "rare", "shared"]
+            acceptKinds: ["unique", "rare", "viscera", "shared"]
+            iconSpace: true
             tooltipFn: function (i, tt, shift) {
                 StatDiff.fillFromLines(tt, itemsView.call("pob_itemsTooltip", ["item", itemsView.itemRows[i].key, shift]))
             }
@@ -1082,7 +1084,7 @@ Item {
                 rows: itemsView.sharedRows
                 dragKind: "shared"
                 reorderable: true
-                acceptKinds: ["item", "unique", "rare"]
+                acceptKinds: ["item", "unique", "rare", "viscera"]
                 tooltipFn: function (i, tt, shift) {
                     StatDiff.fillFromLines(tt, itemsView.call("pob_itemsTooltip", ["shared", i + 1, shift]))
                 }

@@ -69,7 +69,7 @@ flowchart TD
 
 ## 4. Data & Bridge Contract
 *   **Reads (LuaEngine / C++ Models):**
-    *   `rows` model property: `QVariantList` of `{ key: var, label: string }`
+    *   `rows` model property: `QVariantList` of `{ key: var, label: string, icon: string }` (`icon` = file path or `""`)
     *   `tooltipFn(index, tooltip, shiftHeld)` -> host callback to populate `Tooltip` lines.
 *   **Writes / Mutations (Signals Emitted):**
     *   `ctrlClicked(int index, bool shift)` -> equip / assign item to slot.
@@ -89,6 +89,7 @@ flowchart TD
 *   **AC-03 (Primary User Flow - Drag Ghost):** Dragging an item beyond 10 px hides the tooltip, instantiates `DragGhost`, and renders insertion line over valid target.
 *   **AC-04 (Modifier Chord Signal Dispatch):** Ctrl+Clicking row index 2 emits `ctrlClicked(2, false)`; Ctrl+Shift+Clicking emits `ctrlClicked(2, true)`.
 *   **AC-05 (Empty State Display):** With `rows: []` and populated `defaultText`, container displays instructions split across multiple lines in correct colors.
+*   **AC-06 (Row Icons):** With `iconSpace: true`, a row with an `icon` path shows it at 16x16 px, and every label starts at x = 18 whether or not its row has an icon. With `iconSpace: false`, labels start at x = 2.
 
 --------------------------------------------------------------------------------
 

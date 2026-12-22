@@ -3,7 +3,7 @@
 - **Total QML files:** 86
 - **Mapped to specs:** 86/86
 - **Mapped to QuickTest suites:** 86/86
-- **Total Acceptance Criteria (AC-XX):** 418
+- **Total Acceptance Criteria (AC-XX):** 421
 
 | QML File | UI Spec | QuickTest Suite | AC Count |
 | --- | --- | --- | ---: |
@@ -36,14 +36,14 @@
 | `app/qml/components/Dragger.qml` | `docs/ui-specs/components/Dragger.md` | `app/tests/ui/components/tst_Dragger.qml` | 5 |
 | `app/qml/components/DragGhost.qml` | `docs/ui-specs/components/DragGhost.md` | `app/tests/ui/components/tst_DragGhost.qml` | 5 |
 | `app/qml/components/DragSource.qml` | `docs/ui-specs/components/DragSource.md` | `app/tests/ui/components/tst_DragSource.qml` | 5 |
-| `app/qml/components/DropDownControl.qml` | `docs/ui-specs/components/DropDownControl.md` | `app/tests/ui/components/tst_DropDownControl.qml` | 5 |
+| `app/qml/components/DropDownControl.qml` | `docs/ui-specs/components/DropDownControl.md` | `app/tests/ui/components/tst_DropDownControl.qml` | 6 |
 | `app/qml/components/DropTarget.qml` | `docs/ui-specs/components/DropTarget.md` | `app/tests/ui/components/tst_DropTarget.qml` | 5 |
 | `app/qml/components/EditControl.qml` | `docs/ui-specs/components/EditControl.md` | `app/tests/ui/components/tst_EditControl.qml` | 5 |
 | `app/qml/components/GemSelect.qml` | `docs/ui-specs/components/GemSelect.md` | `app/tests/ui/components/tst_GemSelect.qml` | 5 |
 | `app/qml/components/HoverKeyArea.qml` | `docs/ui-specs/components/HoverKeyArea.md` | `app/tests/ui/components/tst_HoverKeyArea.qml` | 4 |
 | `app/qml/components/ItemAffixRow.qml` | `docs/ui-specs/components/ItemAffixRow.md` | `app/tests/ui/components/tst_ItemAffixRow.qml` | 5 |
 | `app/qml/components/ItemDBPanel.qml` | `docs/ui-specs/components/ItemDBPanel.md` | `app/tests/ui/components/tst_ItemDBPanel.qml` | 5 |
-| `app/qml/components/ItemListBox.qml` | `docs/ui-specs/components/ItemListBox.md` | `app/tests/ui/components/tst_ItemListBox.qml` | 5 |
+| `app/qml/components/ItemListBox.qml` | `docs/ui-specs/components/ItemListBox.md` | `app/tests/ui/components/tst_ItemListBox.qml` | 6 |
 | `app/qml/components/ItemTextPopup.qml` | `docs/ui-specs/components/ItemTextPopup.md` | `app/tests/ui/components/tst_ItemTextPopup.qml` | 5 |
 | `app/qml/components/Label.qml` | `docs/ui-specs/components/Label.md` | `app/tests/ui/components/tst_Label.qml` | 4 |
 | `app/qml/components/LoadoutManagePopup.qml` | `docs/ui-specs/components/LoadoutManagePopup.md` | `app/tests/ui/components/tst_LoadoutManagePopup.qml` | 5 |
@@ -87,7 +87,7 @@
 | `app/qml/views/CalcsView.qml` | `docs/ui-specs/views/CalcsView.md` | `app/tests/ui/views/tst_CalcsView.qml` | 6 |
 | `app/qml/views/ConfigView.qml` | `docs/ui-specs/views/ConfigView.md` | `app/tests/ui/views/tst_ConfigView.qml` | 6 |
 | `app/qml/views/ImportView.qml` | `docs/ui-specs/views/ImportView.md` | `app/tests/ui/views/tst_ImportView.qml` | 4 |
-| `app/qml/views/ItemsView.qml` | `docs/ui-specs/views/ItemsView.md` | `app/tests/ui/views/tst_ItemsView.qml` | 6 |
+| `app/qml/views/ItemsView.qml` | `docs/ui-specs/views/ItemsView.md` | `app/tests/ui/views/tst_ItemsView.qml` | 7 |
 | `app/qml/views/NotesView.qml` | `docs/ui-specs/views/NotesView.md` | `app/tests/ui/views/tst_NotesView.qml` | 6 |
 | `app/qml/views/PartyView.qml` | `docs/ui-specs/views/PartyView.md` | `app/tests/ui/views/tst_PartyView.qml` | 6 |
 | `app/qml/views/PlaceholderView.qml` | `docs/ui-specs/views/PlaceholderView.md` | `app/tests/ui/views/tst_PlaceholderView.qml` | 4 |

@@ -115,6 +115,7 @@ flowchart TD
     *   `labelFor: var` -> callback `function(item) -> string`
     *   `tooltipForItem: var` -> callback `function(item, tooltip)`
     *   `itemEnabled: var` -> callback `function(item, index) -> bool`
+    *   `detailFor: var` -> callback `function(item) -> string`, right-aligned text in the open list only
 *   **Writes / Signals Emitted:**
     *   `selected(int index)` -> emitted strictly on user selection
 *   **Signals Observed:** None (driven via explicit properties).
@@ -128,6 +129,7 @@ flowchart TD
 *   **AC-03 (Programmatic Index Silence):** When `currentIndex` is modified programmatically via script binding, the `selected` signal is NOT emitted.
 *   **AC-04 (Mouse Wheel Incrementation):** When the control is closed and hovered, rolling the mouse wheel up decrements `currentIndex` by 1 and emits `selected`, clamped at index 0.
 *   **AC-05 (Searchable Filtering):** Given `searchable: true`, when the popup is open and the user types `"dead"`, only items matching `"dead"` remain visible in the filtered view, and pressing Enter selects the first matching item.
+*   **AC-11 (Row Detail):** Given `detailFor`, each open-list row with a non-empty detail shows it right-aligned inside the row, the row's name stops before it, and the closed control never shows it.
 
 --------------------------------------------------------------------------------
 

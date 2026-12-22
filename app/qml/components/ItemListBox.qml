@@ -3,13 +3,15 @@ import QtQuick.Window
 import "QmlBridge.js" as QmlBridge
 
 // ItemListBox — a legacy ListControl for item rows (Phase 6 Part 6.2): the
-// all-items list (ItemListControl), the Uniques / Rare Templates lists
-// (ItemDBControl) and the shared item list (SharedItemListControl). Rows are
-// 16px, header label at the top left, buttons above the right edge.
+// all-items list (ItemListControl), the Uniques / Rare Templates / Viscera
+// lists (ItemDBControl) and the shared item list (SharedItemListControl). Rows
+// are 16px, header label at the top left, buttons above the right edge.
 //
-// Rows come from the bridge: [{ key, label }] (label = legacy GetRowValue,
-// colour codes included). The list never calls the bridge itself; every
-// action is a signal the view maps to its pob_items* call:
+// Rows come from the bridge: [{ key, label, icon }] (label = legacy GetRowValue,
+// colour codes included; icon = file path or ""). `iconSpace` draws the icons
+// and lines up rows without one (ListControl.reserveIconSpace). The list never
+// calls the bridge itself; every action is a signal the view maps to its
+// pob_items* call:
 //   click selects; Ctrl+click -> ctrlClicked(i, shift); double-click ->
 //   doubleClicked(i); Ctrl+C -> copyRequested(i); Delete -> deleteRequested(i).
 // Hover shows `tooltipFn(i, tooltip, shift)`.
@@ -29,6 +31,7 @@ FocusScope {
     property string dragKind: ""              // payload kind; "" = rows cannot be dragged
     property var acceptKinds: []
     property bool reorderable: false
+    property bool iconSpace: false
     property var tooltipFn: null
     property int selIndex: -1
     readonly property int count: _rows.length
@@ -136,9 +139,16 @@ FocusScope {
                 height: root.rowHeight
                 color: index === root.selIndex ? theme.active
                      : index === ma.hoverIndex ? theme.hover : "transparent"
+                Image {
+                    objectName: "pob.itemList.rowIcon"
+                    visible: source.toString() !== ""
+                    width: 16; height: 16
+                    source: root.iconSpace && modelData ? QmlBridge.fileUrl(modelData.icon) : ""
+                }
                 Label {
-                    x: 2
-                    width: parent.width - 4
+                    objectName: "pob.itemList.rowLabel"
+                    x: root.iconSpace ? 18 : 2
+                    width: parent.width - x - 2
                     clip: true
                     elide: Text.ElideRight
                     anchors.verticalCenter: parent.verticalCenter

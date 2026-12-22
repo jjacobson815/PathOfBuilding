@@ -45,6 +45,34 @@ Item {
             wait(15)
         }
 
+        function test_ac06_row_icons() {
+            var list = Oracle.findRequired(tc, uiTest, ilb, "pob.itemList.list")
+            var plainLabel = Oracle.findRequired(tc, uiTest, list.itemAtIndex(0), "pob.itemList.rowLabel")
+            compare(plainLabel.x, 2, "Lists without icons keep their old text position")
+
+            // A row's icon is a plain file path, as the bridge sends it.
+            var belt = Qt.resolvedUrl("../../../../src/Assets/icon_belt.png").toString().replace(/^file:\/\/(\/(?=[A-Za-z]:))?/, "")
+            ilb.iconSpace = true
+            ilb.rows = uiTest.toVariantList([
+                { key: "1", label: "Headhunter, Leather Belt", icon: belt },
+                { key: "2", label: "Greater Chimeral Eye", icon: "" }
+            ])
+            wait(15)
+            var withIcon = Oracle.findRequired(tc, uiTest, list.itemAtIndex(0), "pob.itemList.rowIcon")
+            var noIcon = Oracle.findRequired(tc, uiTest, list.itemAtIndex(1), "pob.itemList.rowIcon")
+            tryCompare(withIcon, "status", Image.Ready)
+            verify(withIcon.visible)
+            compare(withIcon.width, 16)
+            verify(!noIcon.visible)
+            for (var i = 0; i < 2; i++) {
+                var label = Oracle.findRequired(tc, uiTest, list.itemAtIndex(i), "pob.itemList.rowLabel")
+                compare(label.x, 18, "Rows line up whether or not they have an icon")
+                verify(label.x + label.width <= list.width)
+            }
+            ilb.iconSpace = false
+            Oracle.assertZeroWarnings(tc, uiTest, "ItemListBox icons")
+        }
+
         function test_all_ac() {
             Oracle.findRequired(tc, uiTest, ilb, "pob.itemList.box")
             var emptyCol = Oracle.findRequired(tc, uiTest, ilb, "pob.itemList.emptyText")

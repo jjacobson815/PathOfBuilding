@@ -47,6 +47,9 @@ Item {
 
     // function(item) -> string
     property var labelFor: null
+    // function(item) -> string ; right-aligned text shown in the open list only
+    // (legacy `detail` with hideSelDetail, e.g. "(equipped)")
+    property var detailFor: null
     // function(item, tooltip) -> void ; called with this component's Tooltip
     property var tooltipForItem: null
     // function(item, index) -> bool ; false renders the row greyed + unpickable
@@ -280,10 +283,21 @@ Item {
                     }
 
                     Label {
-                        anchors.left: parent.left
-                        anchors.leftMargin: 4
+                        id: rowDetail
+                        objectName: "pob.dropdown.rowDetail"
+                        visible: label !== ""
                         anchors.right: parent.right
                         anchors.rightMargin: 4
+                        anchors.verticalCenter: parent.verticalCenter
+                        label: root.detailFor ? (root.detailFor(row.item) || "") : ""
+                        size: root.size
+                    }
+                    Label {
+                        objectName: "pob.dropdown.rowLabel"
+                        anchors.left: parent.left
+                        anchors.leftMargin: 4
+                        anchors.right: rowDetail.visible ? rowDetail.left : parent.right
+                        anchors.rightMargin: rowDetail.visible ? 6 : 4
                         anchors.verticalCenter: parent.verticalCenter
                         clip: true
                         label: root.labelOf(row.item)

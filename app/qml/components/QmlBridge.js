@@ -9,3 +9,10 @@ function toArray(v) {
     }
     return [];
 }
+
+// A local file path from the bridge as an image URL; "" stays "".
+function fileUrl(path) {
+    if (!path) return "";
+    var p = String(path).replace(/\\/g, "/");
+    return (p.charAt(0) === "/" ? "file://" : "file:///") + p;
+}

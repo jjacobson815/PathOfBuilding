@@ -61,6 +61,7 @@ Item {
             dd.searchable = false
             dd.controlEnabled = true
             dd.itemEnabled = null
+            dd.detailFor = null
             dd.model = ["Alpha", "Beta", "Gamma", "Deadeye", "Deadly Ailments"]
             dd.currentIndex = 0
             selectedSpy.clear()
@@ -239,6 +240,31 @@ Item {
             compare(dd.currentIndex, 2, "Second Escape must keep currentIndex at 2")
             compare(selectedSpy.count, 0, "Second Escape must emit no selected signal")
             Oracle.assertZeroWarnings(tc, uiTest, "DropDownControl Escape order")
+        }
+
+        function test_ac11_row_detail_only_in_open_list() {
+            dd.model = ["Alpha", "Beta", "A very long item name that has to make room for the detail text"]
+            dd.detailFor = function (item) { return item === "Alpha" ? "" : "^8(equipped)" }
+            dd.currentIndex = 1
+            var value = Oracle.findRequired(tc, uiTest, dd, "pob.dropdown.value")
+            compare(value.sourceText, "Beta", "The closed box must not show the detail")
+            mouseClick(dd)
+            tryCompare(dd, "open", true)
+            var list = Oracle.findRequired(tc, uiTest, container.Window.window, "pob.dropdown.list")
+            tryVerify(function () { return list.itemAtIndex(2) !== null })
+            for (var i = 0; i < 3; i++) {
+                var row = list.itemAtIndex(i)
+                var detail = Oracle.findRequired(tc, uiTest, row, "pob.dropdown.rowDetail")
+                var label = Oracle.findRequired(tc, uiTest, row, "pob.dropdown.rowLabel")
+                compare(detail.visible, i > 0, "Only rows with a detail show one")
+                verify(label.x + label.width <= row.width, "The name must stay inside the row")
+                if (i > 0) {
+                    compare(detail.sourceText, "^8(equipped)")
+                    verify(detail.x + detail.width <= row.width, "The detail must stay inside the row")
+                    verify(label.x + label.width <= detail.x, "The name must not run under the detail")
+                }
+            }
+            Oracle.assertZeroWarnings(tc, uiTest, "DropDownControl row detail")
         }
 
         function test_ac06_viewport_flip_and_clamping() {

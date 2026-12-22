@@ -63,6 +63,23 @@ Item {
             wait(20)
             verify(panel.isUnique)
 
+            // AC-02: Viscera uses the same short filter set as Rare Templates
+            compare(selectDB.model.length, 3)
+            selectDB.currentIndex = 2
+            selectDB.selected(2)
+            wait(20)
+            compare(panel.which, "viscera")
+            verify(!panel.isUnique)
+            compare(panel.listTop, 64)
+            verify(!sortDrop.visible)
+            tryVerify(function () { return !panel.st.building && panel.rows.length > 0 }, 60000)
+            verify(panel.rows.some(function (r) { return r.name.indexOf("Greater Chimeral Eye") >= 0 }))
+            compare(selectDB.currentIndex, 2)
+            selectDB.currentIndex = 0
+            selectDB.selected(0)
+            wait(20)
+            verify(panel.isUnique)
+
             // AC-05: focusSearch focuses searchEdit
             panel.focusSearch()
             tryCompare(searchEdit, "editing", true)

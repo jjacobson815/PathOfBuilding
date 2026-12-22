@@ -4,7 +4,7 @@
 --------------------------------------------------------------------------------
 
 ## 1. Purpose & Parity Notes
-*   **Role:** Comprehensive item database browsing and filtering panel allowing users to search, filter, inspect, and import Unique items and Rare base templates into their active build.
+*   **Role:** Comprehensive item database browsing and filtering panel allowing users to search, filter, inspect, and import Unique items, Rare base templates and Viscera into their active build.
 *   **Intentional Deviations from Legacy PoB:** In legacy Lua, the asynchronous `ListBuilder` coroutine relies on continuous immediate-mode `Draw` calls. In QML, background generation is pumped through a job-scoped `Timer` (`stepTimer`) that steps the coroutine in timed slices only when building, avoiding unnecessary idle CPU consumption.
 
 --------------------------------------------------------------------------------
@@ -55,11 +55,11 @@ flowchart TD
 ## 3. Interactive States & Controls
 | Control (objectName) | Type | Default State | Interactive Behavior | Edge States (Disabled / Empty / Loading / Error / Long Text) |
 | ------ | ------ | ------ | ------ | ------ |
-| `pob.itemDB.selectDB` | `DropDownControl` | `"Uniques"` (0) | Toggles between Uniques and Rare Templates database views | Re-queries filter schema and resets list offset |
+| `pob.itemDB.selectDB` | `DropDownControl` | `"Uniques"` (0) | Switches between the Uniques, Rare Templates and Viscera database views | Re-queries filter schema and resets list offset |
 | `pob.itemDB.slotDrop` | `DropDownControl` | `"Any Slot"` | Filters database items by equipment gear slot | Updates available subtype choices |
 | `pob.itemDB.typeDrop` | `DropDownControl` | `"Any Type"` | Filters database items by base weapon/armour subtype | Filter list updates dynamically |
 | `pob.itemDB.sortDrop` | `DropDownControl` | `"Name"` | Sorts uniques by Name, DPS, Life, or custom stat comparisons | Displays `"Sorting... (N%)"` progress during calculation |
-| `pob.itemDB.leagueDrop` | `DropDownControl` | `"All Leagues"` | Filters uniques by league exclusivity | Hidden when Rare Templates selected |
+| `pob.itemDB.leagueDrop` | `DropDownControl` | `"All Leagues"` | Filters uniques by league exclusivity | Hidden when Rare Templates or Viscera selected |
 | `pob.itemDB.searchEdit` | `EditControl` | Empty text | Filters item database by keyword search buffer | Focused via `Ctrl+F` shortcut |
 | `pob.itemDB.dbList` | `ItemListBox` | Item list | Supports selection, drag to equip, double-click to edit, tooltip compare | Displays `st.text` when empty or filtering |
 
@@ -87,7 +87,7 @@ flowchart TD
 
 ## 5. Testable Acceptance Criteria (Qt6::QuickTest)
 *   **AC-01 (Initial Render & Zero Warnings):** Mounting `ItemDBPanel` renders the Uniques database filter dropdowns and starts `stepTimer` without QML errors.
-*   **AC-02 (Database Switching):** Changing `selectDB` to "Rare Templates" hides unique-specific dropdowns (sort, league, req, obtain) and adjusts `listTop` from 104 px to 64 px.
+*   **AC-02 (Database Switching):** Changing `selectDB` to "Rare Templates" or "Viscera" hides unique-specific dropdowns (sort, league, req, obtain) and adjusts `listTop` from 104 px to 64 px. "Viscera" lists `main.visceraDB`.
 *   **AC-03 (Primary User Flow - Search & Filter):** Typing in `searchEdit` invokes `pob_itemsDBSetFilter("search", text)`, starts `stepTimer`, and populates matching item rows.
 *   **AC-04 (Double-Click Edit Flow):** Double-clicking an item in `dbList` invokes `pob_itemsOpenForEdit()`, loads the item into the display pane, and emits `requestEdit()`.
 *   **AC-05 (Shortcut Focus Handling):** Calling `focusSearch()` focuses and selects all text in `searchEdit`; calling it while already focused toggles `selectDB`.

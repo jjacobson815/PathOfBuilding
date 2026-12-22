@@ -171,6 +171,9 @@ flowchart TD
   * Pressing `Ctrl+F` gives active focus to the search field in `ItemDBPanel`.
   * Pressing `Ctrl+D` toggles stat differences across item list tooltips.
   * Pressing `Ctrl+Z` and `Ctrl+Y` triggers item undo and redo.
+* **AC-07 (Item Icons & Equipped Marks):**
+  * Rows in `pob.items.list_all_items` and `pob.items.panel_db` show the item's type icon.
+  * An open gear slot list marks every item worn in an active slot with `(equipped)`. The closed slot does not.
 
 ---
 
