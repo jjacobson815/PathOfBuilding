@@ -5732,10 +5732,11 @@ function pob_setCompare(enabled, index)
     return { ok = true, isComparing = tt.isComparing, compare = tt.activeCompareSpec, _emit = { "tree" } }
 end
 
--- Compare overlay data (PassiveTreeView:GetCompareNodeColor :149-170):
+-- Compare overlay data (PassiveTreeView:GetCompareNodeColor):
 -- the compare spec's allocated ids (C++ colours nodes green/red from these and
 -- forces "Active" green / red connectors) and the ids legacy tints BLUE
--- (a mastery allocated in both trees with a different effect). Legacy's
+-- (a mastery allocated in both trees with a different effect; legacy's own
+-- function decides, so its fixes arrive with each upstream sync). Legacy's
 -- socket blue compares the SAME build's socket for both sides in the Tree tab,
 -- so it can never fire there; it is not reproduced.
 function pob_getCompareState()
@@ -5746,7 +5747,10 @@ function pob_getCompareState()
     for nid, cn in pairs(cs.allocNodes) do
         alloc[#alloc + 1] = nid
         local n = spec.nodes[nid]
-        if n and n.alloc and n.type == "Mastery" and n.sd ~= cn.sd then blue[#blue + 1] = nid end
+        if n and n.alloc and n.type == "Mastery" then
+            local r, g, b = viewer:GetCompareNodeColor(n, cn, spec, bm)
+            if r == 0 and g == 0 and b == 1 then blue[#blue + 1] = nid end
+        end
     end
     return { active = true, alloc = alloc, blue = blue, compare = tt.activeCompareSpec }
 end
@@ -6660,6 +6664,22 @@ function pob_selftestTreePopups()
         res.masteryPreviewOk = pv ~= nil and pv.lines ~= nil and #pv.lines > 0 and mastery.sd == sdBefore
         local sel = pob_selectMasteryEffect(mastery.id, eff.id)
         res.masterySelectOk = sel.ok and mastery.alloc and spec.masterySelections[mastery.id] == eff.id
+        -- Compare: the same effect in both trees is not a difference; another effect is.
+        -- The compared tree is an older game version, whose mastery text lives in other tables.
+        local cmpSpec = new("PassiveSpec"):PassiveSpec(bm, "3_29")
+        cmpSpec:RestoreUndoState(spec:CreateUndoState(), "3_29")
+        table.insert(tt.specList, cmpSpec)
+        local cmpAt = #tt.specList
+        local function markedDifferent()
+            pob_setCompare(true, cmpAt)
+            return isValueInArray(pob_getCompareState().blue, mastery.id) ~= nil
+        end
+        res.masteryCompareSameOk = cmpSpec.nodes[mastery.id].alloc and not markedDifferent()
+        local other
+        for _, e in ipairs(me.effects) do if e.id ~= eff.id and not other then other = e end end
+        res.masteryCompareOtherOk = other ~= nil and pob_selectMasteryEffect(mastery.id, other.id).ok and markedDifferent()
+        pob_setCompare(false)
+        pob_deleteSpec(cmpAt)
         -- The chosen effect is now unavailable to OTHER masteries of the same group.
         restore()
         res.masteryRestoreOk = not spec.nodes[mastery.id].alloc
@@ -6711,6 +6731,7 @@ function pob_selftestTreePopups()
     spec:ResetUndo()
 
     res.ok = res.masteryListOk and res.masteryPreviewOk and res.masterySelectOk and res.masteryRestoreOk
+        and res.masteryCompareSameOk and res.masteryCompareOtherOk
         and res.tattooOptionsOk and res.tattooApplyOk and res.tattooResetOk and res.tattooRemoveAllOk
         and res.resetTreeOk and res.versionStateOk and res.convertCopyOk and res.convertAllOk
         and res.bannerMessageOk and res.restoredOk
