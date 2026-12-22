@@ -148,6 +148,10 @@ python tools/upstream_sync.py --apply --upstream origin/dev
    `python tools/audit_host_contract.py` (must exit 0).
 6. **ModCache & verification gates:** Regenerate ModCache, then run
    `pob-selftest`, `pob-qt --headless`, and `tools/qt_calc_parity.lua`.
+7. **Screen parity check:** Merged `src/Classes/` drawing code never runs in
+   the Qt app, so a visible upstream change stays missing until QML shows it.
+   List what changed since the last sync and port or log each visible change:
+   `git log --no-merges <last-sync>..<upstream> -- src/Classes src/Modules/Build.lua src/Modules/Main.lua`
 
 ### `src/Export/` Data-Refresh Note
 
