@@ -151,6 +151,7 @@ flowchart TD
 *   **AC-03 (Class Change Confirmation Workflow):** Given an active passive tree, when the user selects a new class from `classDrop` that requires a tree reset, then `classConfirm.visible` becomes `true`, the dropdown's visible text reverts to the original class, and clicking "Continue" invokes `luaEngine.setClass(id, "force")`.
 *   **AC-04 (Save & Save-As Signaling):** Given a new build with `dbFileName == ""`, when the user clicks "Save", then `saveAsRequested` is emitted instead of invoking `luaEngine.saveDBFile("")`.
 *   **AC-05 (Empty / List Mode State):** Given `luaEngine.currentMode === "LIST"`, then `root.hasBuild` evaluates to `false`, build management buttons and dropdowns are hidden (`visible: false`), and no bridge binding errors occur.
+*   **AC-06 (Ready After The Build List):** When a build is opened or created from `LIST` mode, the level field and the loadouts dropdown are filled at once.
 
 --------------------------------------------------------------------------------
 

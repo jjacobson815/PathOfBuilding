@@ -950,12 +950,20 @@ void LuaEngine::setMode(const QString& mode) {
         callMethod("main", "SetMode", {mode});
     }
     runCallback("OnFrame");
+    announceBuild();
+    qDebug().noquote() << "[lua] setMode requested:" << mode
+                       << "-> current:" << currentMode();
+}
+
+// The QML shell binds to the view/current-mode signals, so modeChanged alone
+// leaves it stuck on LIST. calcsChanged goes last, as in invoke(): the stat
+// panel, the warnings row and the top bar need it to read the build just opened.
+void LuaEngine::announceBuild() {
     emit modeChanged();
     emit viewChanged();
     emit currentModeChanged();
     emit currentViewChanged();
-    qDebug().noquote() << "[lua] setMode requested:" << mode
-                       << "-> current:" << currentMode();
+    if (currentMode() == QLatin1String("BUILD")) emit calcsChanged();
 }
 
 // Current mode name string (main.mode).
@@ -1012,14 +1020,7 @@ void LuaEngine::setActiveView(const QString& viewId) {
 // real app uses are exercised.
 bool LuaEngine::openBuild(const QString& fullFileName) {
     bool ok = callGlobal("pob_openBuild", { fullFileName }).toBool();
-    if (ok) {
-        // Same republish as setMode()/closeBuild(): the QML shell binds to the
-        // view/current-mode signals, so modeChanged alone left it stuck on LIST.
-        emit modeChanged();
-        emit viewChanged();
-        emit currentModeChanged();
-        emit currentViewChanged();
-    }
+    if (ok) announceBuild();
     return ok;
 }
 
@@ -1029,14 +1030,7 @@ QString LuaEngine::openBuildError() {
 
 bool LuaEngine::createBuild() {
     bool ok = callGlobal("pob_createBuild").toBool();
-    if (ok) {
-        // Same republish as setMode()/closeBuild(): the QML shell binds to the
-        // view/current-mode signals, so modeChanged alone left it stuck on LIST.
-        emit modeChanged();
-        emit viewChanged();
-        emit currentModeChanged();
-        emit currentViewChanged();
-    }
+    if (ok) announceBuild();
     return ok;
 }
 
@@ -1054,7 +1048,7 @@ bool LuaEngine::renameBuild(const QString& fullFileName, const QString& newName)
 
 bool LuaEngine::importBuildFromURL(const QString& url) {
     bool ok = callGlobal("pob_importBuildFromURL", { url }).toBool();
-    if (ok) emit modeChanged();
+    if (ok) announceBuild();
     return ok;
 }
 
@@ -1561,7 +1555,7 @@ void LuaEngine::setNotes(const QString& text) {
 
 bool LuaEngine::importFromCode(const QString& code) {
     bool ok = callGlobal("pob_importFromCode", { code }).toBool();
-    if (ok) emit modeChanged();
+    if (ok) announceBuild();
     return ok;
 }
 

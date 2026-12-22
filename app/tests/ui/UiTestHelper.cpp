@@ -700,10 +700,7 @@ bool UiTestHelper::loadTestBuild(const QString& relPath) {
     if (!ok) return false;
 
     m_engine->recalculate();
-    emit m_engine->modeChanged();
-    emit m_engine->viewChanged();
-    emit m_engine->currentModeChanged();
-    emit m_engine->currentViewChanged();
+    m_engine->announceBuild();
     return true;
 }
 

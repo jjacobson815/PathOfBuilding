@@ -109,6 +109,7 @@ flowchart TD
 *   **AC-03 (Skill Disabled Banner):** When `output.disableReason` is populated, a header row `"Skill disabled:"` and a centered sub-row containing the disable explanation string are rendered at the top of the stat list.
 *   **AC-04 (Minion Stat Partitioning):** When `output.minion` exists, the list renders `"Minion:"` followed by minion stats, a 10px spacer, `"Player:"`, and player stats in strict sequential order.
 *   **AC-05 (Scroll Wheel Delta):** When wheel events occur within the list area, `scrollBar.handleWheel` is called, modifying `scrollBar.offset` by increments of 40px, clamped to `[0, contentHeight - height]`.
+*   **AC-06 (Follows The Open Build):** After another build is opened or created, the rows show that build's stats without any further edit. `luaEngine.announceBuild()` sends `calcsChanged` last for this.
 
 --------------------------------------------------------------------------------
 

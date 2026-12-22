@@ -98,6 +98,8 @@ public:
     Q_INVOKABLE bool createFolder(const QString& name);
     Q_INVOKABLE bool deleteFolder(const QString& name);
     Q_INVOKABLE void setListMode();
+    // Tells the UI that another build (or the build list) is open now.
+    void announceBuild();
 
     // Phase 4a: passive-tree data bridge. Delegates to the top-level Lua global
     // pob_getTreeData (callGlobal does a single lua_getglobal, so the helper MUST

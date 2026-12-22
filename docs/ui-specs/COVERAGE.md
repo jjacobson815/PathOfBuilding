@@ -3,7 +3,7 @@
 - **Total QML files:** 86
 - **Mapped to specs:** 86/86
 - **Mapped to QuickTest suites:** 86/86
-- **Total Acceptance Criteria (AC-XX):** 421
+- **Total Acceptance Criteria (AC-XX):** 424
 
 | QML File | UI Spec | QuickTest Suite | AC Count |
 | --- | --- | --- | ---: |
@@ -33,9 +33,9 @@
 | `app/qml/components/CraftLabel.qml` | `docs/ui-specs/components/CraftLabel.md` | `app/tests/ui/components/tst_CraftLabel.qml` | 5 |
 | `app/qml/components/CraftNewPopup.qml` | `docs/ui-specs/components/CraftNewPopup.md` | `app/tests/ui/components/tst_CraftNewPopup.qml` | 5 |
 | `app/qml/components/CraftPopupBase.qml` | `docs/ui-specs/components/CraftPopupBase.md` | `app/tests/ui/components/tst_CraftPopupBase.qml` | 5 |
-| `app/qml/components/Dragger.qml` | `docs/ui-specs/components/Dragger.md` | `app/tests/ui/components/tst_Dragger.qml` | 5 |
 | `app/qml/components/DragGhost.qml` | `docs/ui-specs/components/DragGhost.md` | `app/tests/ui/components/tst_DragGhost.qml` | 5 |
 | `app/qml/components/DragSource.qml` | `docs/ui-specs/components/DragSource.md` | `app/tests/ui/components/tst_DragSource.qml` | 5 |
+| `app/qml/components/Dragger.qml` | `docs/ui-specs/components/Dragger.md` | `app/tests/ui/components/tst_Dragger.qml` | 5 |
 | `app/qml/components/DropDownControl.qml` | `docs/ui-specs/components/DropDownControl.md` | `app/tests/ui/components/tst_DropDownControl.qml` | 6 |
 | `app/qml/components/DropTarget.qml` | `docs/ui-specs/components/DropTarget.md` | `app/tests/ui/components/tst_DropTarget.qml` | 5 |
 | `app/qml/components/EditControl.qml` | `docs/ui-specs/components/EditControl.md` | `app/tests/ui/components/tst_EditControl.qml` | 5 |
@@ -67,7 +67,7 @@
 | `app/qml/components/SocketGroupList.qml` | `docs/ui-specs/components/SocketGroupList.md` | `app/tests/ui/components/tst_SocketGroupList.qml` | 5 |
 | `app/qml/components/SpecManagePopup.qml` | `docs/ui-specs/components/SpecManagePopup.md` | `app/tests/ui/components/tst_SpecManagePopup.qml` | 5 |
 | `app/qml/components/SpectreLibraryPopup.qml` | `docs/ui-specs/components/SpectreLibraryPopup.md` | `app/tests/ui/components/tst_SpectreLibraryPopup.qml` | 5 |
-| `app/qml/components/StatPanel.qml` | `docs/ui-specs/components/StatPanel.md` | `app/tests/ui/components/tst_StatPanel.qml` | 5 |
+| `app/qml/components/StatPanel.qml` | `docs/ui-specs/components/StatPanel.md` | `app/tests/ui/components/tst_StatPanel.qml` | 6 |
 | `app/qml/components/TattooPopup.qml` | `docs/ui-specs/components/TattooPopup.md` | `app/tests/ui/components/tst_TattooPopup.qml` | 5 |
 | `app/qml/components/TextInputPopup.qml` | `docs/ui-specs/components/TextInputPopup.md` | `app/tests/ui/components/tst_TextInputPopup.qml` | 5 |
 | `app/qml/components/TextListControl.qml` | `docs/ui-specs/components/TextListControl.md` | `app/tests/ui/components/tst_TextListControl.qml` | 4 |
@@ -75,13 +75,13 @@
 | `app/qml/components/Toast.qml` | `docs/ui-specs/components/Toast.md` | `app/tests/ui/components/tst_Toast.qml` | 4 |
 | `app/qml/components/ToastStack.qml` | `docs/ui-specs/components/ToastStack.md` | `app/tests/ui/components/tst_ToastStack.qml` | 4 |
 | `app/qml/components/Tooltip.qml` | `docs/ui-specs/components/Tooltip.md` | `app/tests/ui/components/tst_Tooltip.qml` | 5 |
-| `app/qml/components/TopBar.qml` | `docs/ui-specs/components/TopBar.md` | `app/tests/ui/components/tst_TopBar.qml` | 5 |
+| `app/qml/components/TopBar.qml` | `docs/ui-specs/components/TopBar.md` | `app/tests/ui/components/tst_TopBar.qml` | 6 |
 | `app/qml/components/TreeExportPopup.qml` | `docs/ui-specs/components/TreeExportPopup.md` | `app/tests/ui/components/tst_TreeExportPopup.qml` | 5 |
 | `app/qml/components/TreeImportPopup.qml` | `docs/ui-specs/components/TreeImportPopup.md` | `app/tests/ui/components/tst_TreeImportPopup.qml` | 5 |
 | `app/qml/components/TreeViewer.qml` | `docs/ui-specs/components/TreeViewer.md` | `app/tests/ui/components/tst_TreeViewer.qml` | 5 |
 | `app/qml/components/UndoHandler.qml` | `docs/ui-specs/components/UndoHandler.md` | `app/tests/ui/components/tst_UndoHandler.qml` | 5 |
 | `app/qml/components/UpdateBanner.qml` | `docs/ui-specs/components/UpdateBanner.md` | `app/tests/ui/components/tst_UpdateBanner.qml` | 4 |
-| `app/qml/components/WarningsBar.qml` | `docs/ui-specs/components/WarningsBar.md` | `app/tests/ui/components/tst_WarningsBar.qml` | 5 |
+| `app/qml/components/WarningsBar.qml` | `docs/ui-specs/components/WarningsBar.md` | `app/tests/ui/components/tst_WarningsBar.qml` | 6 |
 | `app/qml/main.qml` | `docs/ui-specs/views/MainShell.md` | `app/tests/ui/views/tst_MainShell.qml` | 6 |
 | `app/qml/views/BuildListPage.qml` | `docs/ui-specs/views/BuildListPage.md` | `app/tests/ui/views/tst_BuildListPage.qml` | 5 |
 | `app/qml/views/CalcsView.qml` | `docs/ui-specs/views/CalcsView.md` | `app/tests/ui/views/tst_CalcsView.qml` | 6 |

@@ -94,6 +94,7 @@ flowchart TD
 *   **AC-03 (Deduplication of Overlapping Sources):** Given that `"Life cost exceeds pool"` is present in both `getOutput().warnings` and `getShellState().points.warnings`, `root.warnings.length` reflects only 1 occurrence of that string.
 *   **AC-04 (Tooltip Visibility & Viewport Mapping):** When hovering over `ma`, `tt.visible` becomes `true`, `tt.lines.length === root.warnings.length`, and the tooltip coordinates lie completely within `Window.window.contentItem` boundaries.
 *   **AC-05 (Options Toggle Respect):** When `getShellState().showWarnings === false`, `root.visible` evaluates to `false` even if `root.warnings.length > 0`.
+*   **AC-06 (Follows The Open Build):** After another build is opened or created, `root.warnings` holds that build's warnings without any further edit.
 
 --------------------------------------------------------------------------------
 

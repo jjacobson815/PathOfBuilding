@@ -27,6 +27,18 @@ Item {
             wait(10)
         }
 
+        // Opening or creating a build announces a mode change, not a recalculation.
+        function test_ac06_follows_the_open_build() {
+            verify(uiTest.mockLuaGlobal("pob_getOutput", "return { warnings = { 'Warning of the old build' } }"))
+            wb.refresh()
+            compare(wb.warnings.length, 1)
+            verify(uiTest.mockLuaGlobal("pob_getOutput", "return { warnings = { } }"))
+            verify(luaEngine.createBuild())
+            compare(wb.warnings.length, 0)
+            uiTest.restoreLuaMocks()
+            Oracle.assertZeroWarnings(tc, uiTest, "WarningsBar build switch")
+        }
+
         function test_all_ac() {
             Oracle.findRequired(tc, uiTest, wb, "pob.warningsbar.root")
             var lbl = Oracle.findRequired(tc, uiTest, wb, "pob.warningsbar.count")

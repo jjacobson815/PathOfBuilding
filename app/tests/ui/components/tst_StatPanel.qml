@@ -25,6 +25,27 @@ Item {
             wait(15)
         }
 
+        // Opening or creating a build announces a mode change, not a recalculation.
+        function test_ac06_follows_the_open_build() {
+            var shown = function () {
+                return panel.rows.map(function (r) { return String(r.left) + String(r.right) }).join("|")
+            }
+            verify(luaEngine.createBuild())
+            panel.refresh()
+            var empty = shown()
+            verify(empty.length > 0)
+
+            verify(uiTest.loadTestBuild("../spec/TestBuilds/3.13/OccVortex.xml"))
+            var opened = shown()
+            verify(opened !== empty, "the opened build's numbers are shown")
+            panel.refresh()
+            compare(shown(), opened, "nothing was left to refresh")
+
+            verify(luaEngine.createBuild())
+            compare(shown(), empty, "a new build shows its own numbers")
+            Oracle.assertZeroWarnings(tc, uiTest, "StatPanel build switch")
+        }
+
         function test_all_ac() {
             var list = Oracle.findRequired(tc, uiTest, panel, "pob.statpanel.list")
             var sb = Oracle.findRequired(tc, uiTest, panel, "pob.statpanel.scrollbar")

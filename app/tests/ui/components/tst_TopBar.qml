@@ -58,6 +58,21 @@ Item {
             Oracle.assertZeroWarnings(tc, uiTest, "TopBar AC-01")
         }
 
+        // From the build list, modeChanged arrives while the bar still reads the old mode.
+        function test_ac06_ready_after_opening_from_the_list() {
+            var level = Oracle.findRequired(tc, uiTest, topBar, "pob.topbar.level")
+            var loadouts = Oracle.findRequired(tc, uiTest, topBar, "pob.topbar.loadouts")
+            luaEngine.closeBuild()
+            compare(luaEngine.currentMode, "LIST")
+            verify(!topBar.hasBuild)
+            verify(luaEngine.createBuild())
+            verify(topBar.hasBuild)
+            compare(level.text, "1")
+            verify(topBar.loadoutEntries.length > 0)
+            verify(loadouts.currentIndex >= 0)
+            Oracle.assertZeroWarnings(tc, uiTest, "TopBar AC-06")
+        }
+
         function test_ac02_long_build_name_elision() {
             luaEngine.setBuildName("Very Long Character Build Name For Testing Elision And Overflow Behavior Across Multiple Resolutions")
             topBar.refresh()
