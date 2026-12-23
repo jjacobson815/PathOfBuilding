@@ -36,7 +36,7 @@ jobs:
           docker run --rm -v "${{ github.workspace }}:/workdir" -w /workdir pob-qt-dev:ci sh docker/run-selftest.sh
 
   windows:
-    name: Windows (MSYS2 MinGW64 Qt6 build + selftest + headless)
+    name: Windows (MSYS2 UCRT64 Qt6 build + selftest + headless)
     runs-on: windows-latest
     defaults:
       run:
@@ -47,31 +47,36 @@ jobs:
         with:
           # Test the pull request's own head commit, not GitHub's temporary merge commit.
           ref: ${{ github.event.pull_request.head.sha || github.sha }}
-      - name: Set up MSYS2 MinGW64
+      # MSYS2 no longer builds luajit, qt6-declarative or qt6-imageformats for MINGW64.
+      # UCRT64 is the same GCC toolchain on the newer Windows C runtime.
+      - name: Set up MSYS2 UCRT64
         uses: msys2/setup-msys2@v2
         with:
-          msystem: MINGW64
+          msystem: UCRT64
           update: false
           install: >-
-            mingw-w64-x86_64-cmake
-            mingw-w64-x86_64-ninja
-            mingw-w64-x86_64-gcc
-            mingw-w64-x86_64-pkgconf
-            mingw-w64-x86_64-qt6-base
-            mingw-w64-x86_64-qt6-declarative
-            mingw-w64-x86_64-qt6-svg
-            mingw-w64-x86_64-qt6-imageformats
-            mingw-w64-x86_64-luajit
-            mingw-w64-x86_64-curl
-            mingw-w64-x86_64-zlib
+            mingw-w64-ucrt-x86_64-cmake
+            mingw-w64-ucrt-x86_64-ninja
+            mingw-w64-ucrt-x86_64-gcc
+            mingw-w64-ucrt-x86_64-pkgconf
+            mingw-w64-ucrt-x86_64-qt6-base
+            mingw-w64-ucrt-x86_64-qt6-declarative
+            mingw-w64-ucrt-x86_64-qt6-svg
+            mingw-w64-ucrt-x86_64-qt6-imageformats
+            mingw-w64-ucrt-x86_64-luajit
+            mingw-w64-ucrt-x86_64-curl
+            mingw-w64-ucrt-x86_64-zlib
+            mingw-w64-ucrt-x86_64-python
       - name: Configure & Build
         run: |
           echo "Commit under test: ${{ github.event.pull_request.head.sha || github.sha }}"
           cmake -S app -B build-win -G Ninja -DCMAKE_BUILD_TYPE=Release
           ninja -C build-win pob-selftest pob-qt pob-ui-test
       - name: Run QML lint
-        shell: pwsh
-        run: python tools/lint_qml.py
+        run: |
+          # The lint script only warns when qmllint is missing, so require it first.
+          command -v qmllint
+          python tools/lint_qml.py
       - name: Run pob-selftest
         run: |
           cd src
