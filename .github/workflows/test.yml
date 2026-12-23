@@ -70,15 +70,16 @@ jobs:
       - name: Install LuaJIT
         run: sudo apt-get update -qq && sudo apt-get install -y --no-install-recommends luajit && dpkg-query -W 'luajit*' 'libluajit*'
       - name: Audit host contract
-        env:
-          # On a push to dev this compares dev with itself, so the src/ check only
-          # has something to compare on pull requests and other branches.
-          BASE_REF: origin/${{ github.base_ref || 'dev' }}
         run: |
           echo "Commit under test: $(git rev-parse HEAD)"
+          # The rule is about edits made by this port, so compare src/ with the
+          # upstream commit this code was last merged from, not with our own dev.
+          git fetch --quiet --no-tags https://github.com/PathOfBuildingCommunity/PathOfBuilding dev:refs/upstream/dev
+          base="$(git merge-base HEAD refs/upstream/dev)"
+          echo "Upstream base: $(git log -1 --format='%H %cs %s' "$base")"
           # The audit passes when the base ref is missing, so require it first.
-          git rev-parse --verify "$BASE_REF^{commit}"
-          python3 tools/audit_host_contract.py --base-ref "$BASE_REF"
+          git rev-parse --verify "$base^{commit}"
+          python3 tools/audit_host_contract.py --base-ref "$base"
       - name: Check Lua syntax
         run: |
           python3 - <<'PY'
