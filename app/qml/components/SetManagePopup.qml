@@ -193,6 +193,7 @@ PopupBase {
 
                 ListView {
                     id: list
+                    objectName: "pob.setmanage.list"
                     anchors.fill: parent
                     anchors.margins: 2
                     model: root.sets
@@ -306,6 +307,7 @@ PopupBase {
 
                 ListView {
                     id: sharedListView
+                    objectName: "pob.setmanage.sharedList"
                     anchors.fill: parent
                     anchors.margins: 2
                     model: root.sharedSets
@@ -371,6 +373,8 @@ PopupBase {
     }
 
     DragGhost { id: ghost }
+    // Detach it, or the closed popup keeps blocking clicks (see MasteryPopup).
+    onClosed: { ghost.cancel(); ghost.parent = null }
 
     TextInputPopup {
         id: namePopup

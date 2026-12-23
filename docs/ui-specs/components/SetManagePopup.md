@@ -120,6 +120,7 @@ flowchart TD
 *   **AC-03 (Double-Click Activation):** Double-clicking an inactive set invokes `setActive(index + 1)` and refreshes list state.
 *   **AC-04 (Boundary Shift Safety):** Given selection at index 0, the `Up` button is disabled; given selection at `count - 1`, the `Down` button is disabled.
 *   **AC-05 (Cross-Pane Drag and Drop):** In dual-pane mode, dropping a local set onto the shared list triggers `sharedFn.share()` and updates the shared model.
+*   **AC-06 (Main Window Usable After a Drag):** After dragging a row, closing with Escape, also in the middle of the drag, cancels the drag and detaches its label (`ghost.parent = null`), and the next click reaches the main window. Dragging works again on the next opening.
 
 --------------------------------------------------------------------------------
 

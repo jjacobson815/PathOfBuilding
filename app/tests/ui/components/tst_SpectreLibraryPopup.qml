@@ -12,6 +12,14 @@ Item {
         id: dlg
     }
 
+    // Stands in for the main window under the popup.
+    MouseArea {
+        id: below
+        width: 60
+        height: 60
+    }
+    SignalSpy { id: belowSpy; target: below; signalName: "clicked" }
+
     TestCase {
         id: tc
         name: "SpectreLibraryPopupTest"
@@ -68,6 +76,36 @@ Item {
 
             keyClick(Qt.Key_Escape)
             tryCompare(dlg, "visible", false)
+            Oracle.assertZeroWarnings(tc, uiTest, "SpectreLibraryPopup")
+        }
+
+        // Same trap as MasteryPopup: the drag label must not outlive the popup.
+        function test_ac06_window_takes_clicks_after_drag_data() {
+            return [{ tag: "drop, then Escape", drop: true }, { tag: "Escape while dragging", drop: false }]
+        }
+        function test_ac06_window_takes_clicks_after_drag(data) {
+            for (var round = 1; round <= 2; round++) {
+                dlg.openFresh()
+                tryCompare(dlg, "opened", true)
+                var before = dlg.buildCount
+                var from = Oracle.findRequired(tc, uiTest, container.Window.window, "pob.spectres.availList")
+                var to = Oracle.findRequired(tc, uiTest, container.Window.window, "pob.spectres.buildList")
+                mousePress(from, 40, 8)
+                for (var i = 1; i <= 8; i++) {
+                    var p = from.mapFromItem(to, 40, 40)
+                    mouseMove(from, 40 + (p.x - 40) * i / 8, 8 + (p.y - 8) * i / 8, 10, Qt.LeftButton)
+                }
+                var ghost = uiTest.findObjectsByPrefix(container.Window.window, "pob.dragghost.root")[0]
+                verify(ghost && ghost.active, "row drag is on, opening " + round)
+                if (data.drop) mouseRelease(to, 40, 40)
+                keyClick(Qt.Key_Escape)
+                tryCompare(dlg, "visible", false)
+                if (!data.drop) mouseRelease(below)
+                compare(dlg.buildCount, data.drop ? before + 1 : before)
+                belowSpy.clear()
+                mouseClick(below)
+                compare(belowSpy.count, 1, "main window takes the click, closing " + round)
+            }
             Oracle.assertZeroWarnings(tc, uiTest, "SpectreLibraryPopup")
         }
     }

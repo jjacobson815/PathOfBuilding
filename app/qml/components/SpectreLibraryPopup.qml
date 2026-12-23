@@ -671,4 +671,6 @@ PopupBase {
     }
 
     DragGhost { id: ghost }
+    // Detach it, or the closed popup keeps blocking clicks (see MasteryPopup).
+    onClosed: { ghost.cancel(); ghost.parent = null }
 }

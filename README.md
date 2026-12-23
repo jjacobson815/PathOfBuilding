@@ -3,7 +3,7 @@
 [![Release: v2.69.1-qt.1](https://img.shields.io/badge/Release-v2.69.1--qt.1-0969da)](https://github.com/jjacobson815/PathOfBuilding/releases/tag/v2.69.1-qt.1)
 [![C++ / Qt6 / QML](https://img.shields.io/badge/Stack-C%2B%2B_%2F_Qt6_%2F_QML-41CD52?logo=qt&logoColor=white)](#architecture--engineering-highlights)
 [![LuaJIT GC64](https://img.shields.io/badge/Calc_Engine-LuaJIT_(GC64)-2C2D72)](#architecture--engineering-highlights)
-[![UI Tests: 317/317 QuickTest](https://img.shields.io/badge/Qt6%3A%3AQuickTest-317%2F317_Passing-2ea44f)](#architecture--engineering-highlights)
+[![UI Tests: 321/321 QuickTest](https://img.shields.io/badge/Qt6%3A%3AQuickTest-321%2F321_Passing-2ea44f)](#architecture--engineering-highlights)
 
 A native **C++ / Qt6 / QML** desktop port of [Path of Building Community](https://github.com/PathOfBuildingCommunity/PathOfBuilding), an offline build planner for Path of Exile. It replaces the legacy SimpleGraphic runtime with a modern C++/Qt6 host and GPU scene-graph passive tree renderer while embedding the unchanged **LuaJIT (GC64)** calculation engine.
 
@@ -17,7 +17,7 @@ A native **C++ / Qt6 / QML** desktop port of [Path of Building Community](https:
 
 - **Native C++ / Qt6 Host + Embedded LuaJIT (GC64):** Preserves 100% calculation fidelity by running the upstream LuaJIT calculation engine unmodified behind a clean C++ bridge (`AppBootstrap` + Qt property/model bindings), eliminating legacy SimpleGraphic rendering constraints.
 - **GPU Scene-Graph Passive Tree Renderer:** Hardware-accelerated Qt Quick scene graph supporting 39+ passive tree versions (including modern WebP ascendancy/bloodline assets), jewel radius overlays, cluster jewels, alternate path tracing, and node power heat maps.
-- **Automated Verification Suite (`317/317` Passing):** Backed by a QML linter, unified `AppBootstrap`, **317 `Qt6::QuickTest` UI component & view tests** across 86 suites, XML persistence selftests, and an 8-view standalone deployment visual capture smoke test (`app/tests/capture-baseline/`).
+- **Automated Verification Suite (`321/321` Passing):** Backed by a QML linter, unified `AppBootstrap`, **321 `Qt6::QuickTest` UI component & view tests** across 86 suites, XML persistence selftests, and an 8-view standalone deployment visual capture smoke test (`app/tests/capture-baseline/`).
 - **Zero-Friction Packaging & Migration:** Ships both an NSIS Windows Installer (with `pob://` URI handler) and a self-contained Portable ZIP sharing `Documents/Path of Building` cleanly with legacy PoB.
 
 ---

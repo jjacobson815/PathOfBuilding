@@ -3,7 +3,7 @@
 - **Total QML files:** 86
 - **Mapped to specs:** 86/86
 - **Mapped to QuickTest suites:** 86/86
-- **Total Acceptance Criteria (AC-XX):** 426
+- **Total Acceptance Criteria (AC-XX):** 428
 
 | QML File | UI Spec | QuickTest Suite | AC Count |
 | --- | --- | --- | ---: |
@@ -62,11 +62,11 @@
 | `app/qml/components/ScrollBar.qml` | `docs/ui-specs/components/ScrollBar.md` | `app/tests/ui/components/tst_ScrollBar.qml` | 5 |
 | `app/qml/components/SearchHost.qml` | `docs/ui-specs/components/SearchHost.md` | `app/tests/ui/components/tst_SearchHost.qml` | 5 |
 | `app/qml/components/Section.qml` | `docs/ui-specs/components/Section.md` | `app/tests/ui/components/tst_Section.qml` | 4 |
-| `app/qml/components/SetManagePopup.qml` | `docs/ui-specs/components/SetManagePopup.md` | `app/tests/ui/components/tst_SetManagePopup.qml` | 5 |
+| `app/qml/components/SetManagePopup.qml` | `docs/ui-specs/components/SetManagePopup.md` | `app/tests/ui/components/tst_SetManagePopup.qml` | 6 |
 | `app/qml/components/Slider.qml` | `docs/ui-specs/components/Slider.md` | `app/tests/ui/components/tst_Slider.qml` | 5 |
 | `app/qml/components/SocketGroupList.qml` | `docs/ui-specs/components/SocketGroupList.md` | `app/tests/ui/components/tst_SocketGroupList.qml` | 5 |
 | `app/qml/components/SpecManagePopup.qml` | `docs/ui-specs/components/SpecManagePopup.md` | `app/tests/ui/components/tst_SpecManagePopup.qml` | 5 |
-| `app/qml/components/SpectreLibraryPopup.qml` | `docs/ui-specs/components/SpectreLibraryPopup.md` | `app/tests/ui/components/tst_SpectreLibraryPopup.qml` | 5 |
+| `app/qml/components/SpectreLibraryPopup.qml` | `docs/ui-specs/components/SpectreLibraryPopup.md` | `app/tests/ui/components/tst_SpectreLibraryPopup.qml` | 6 |
 | `app/qml/components/StatPanel.qml` | `docs/ui-specs/components/StatPanel.md` | `app/tests/ui/components/tst_StatPanel.qml` | 6 |
 | `app/qml/components/TattooPopup.qml` | `docs/ui-specs/components/TattooPopup.md` | `app/tests/ui/components/tst_TattooPopup.qml` | 5 |
 | `app/qml/components/TextInputPopup.qml` | `docs/ui-specs/components/TextInputPopup.md` | `app/tests/ui/components/tst_TextInputPopup.qml` | 5 |

@@ -103,6 +103,7 @@ flowchart TD
 *   **AC-03 (Primary User Flow - Drag & Drop):** Dragging an available monster onto `buildListBox` drops the entry, appends it to `spectreList`, and selects it.
 *   **AC-04 (Category Filtering):** Toggling off the "Undead" category filters out undead monsters, decrements `filteredCount`, and triggers `_requery()`.
 *   **AC-05 (Gem Level Clamping):** Entering `"55"` in `gemLevelEdit` clamps value to `40`, updates text to `"40"`, and refreshes minion combat stats.
+*   **AC-06 (Main Window Usable After a Drag):** After dragging a row, closing with Escape, also in the middle of the drag, cancels the drag and detaches its label (`ghost.parent = null`), and the next click reaches the main window. Dragging works again on the next opening.
 
 --------------------------------------------------------------------------------
 
