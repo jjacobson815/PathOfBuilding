@@ -45,7 +45,8 @@ jobs:
           cat > cspell-ci.json <<'EOF'
           {
             "import": ["./cspell.json"],
-            "ignorePaths": ["app/**", "port-plan/**", "docs/superpowers/**", "docker/**", "HANDOFF-*.md", "tools/linux-selftest.sh"]
+            "ignorePaths": ["app/**", "port-plan/**", "docs/superpowers/**", "docs/ui-specs/**", "docker/**", "HANDOFF-*.md", "tools/linux-selftest.sh"],
+            "words": ["Authenticode", "DCMAKE", "jjacobson", "selftest", "selftests"]
           }
           EOF
 
