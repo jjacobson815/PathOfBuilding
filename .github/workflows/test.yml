@@ -9,6 +9,7 @@ on:
 jobs:
   run_tests:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     container: ghcr.io/pathofbuildingcommunity/pathofbuilding-tests@sha256:171dc3da232b8c874882e4ae3b3aa4a6e130a6c9450a31904b312435a6bf5daf
     steps:
       - name: Install git dependency
@@ -22,10 +23,9 @@ jobs:
         run: git -c safe.directory='*' rev-parse HEAD
       - name: Run tests
         run: |
-          rc=0
-          busted --lua=luajit > specs.log 2>&1 || rc=$?
-          cat specs.log
-          [ "$rc" -eq 0 ] || exit "$rc"
+          # tee keeps the output visible if a spec hangs; the pipe would hide busted's exit code.
+          { rc=0; busted --lua=luajit 2>&1 || rc=$?; echo "$rc" > specs.rc; } | tee specs.log
+          [ "$(cat specs.rc)" -eq 0 ] || exit 1
           # A skipped (pending) spec is not a pass, and neither is an empty run.
           grep -Eq '^[1-9][0-9]* successes / 0 failures / 0 errors / 0 pending' specs.log || {
             echo "FAIL: expected a summary with successes and no failures, errors or pending specs"

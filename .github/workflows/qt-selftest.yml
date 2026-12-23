@@ -38,6 +38,7 @@ jobs:
   windows:
     name: Windows (MSYS2 UCRT64 Qt6 build + selftest + headless)
     runs-on: windows-latest
+    timeout-minutes: 30
     defaults:
       run:
         shell: msys2 {0}
@@ -94,6 +95,12 @@ jobs:
         run: |
           cd src
           QT_FORCE_STDERR_LOGGING=1 ../build-win/pob-selftest.exe "$PWD" "$PWD/../runtime" "$PWD/../tools/qt_calc_parity.lua"
+      # The runner starts at 1024x768, which clips the app window the UI tests drive.
+      - name: Set display to 1920x1080
+        shell: pwsh
+        run: |
+          Set-DisplayResolution -Width 1920 -Height 1080 -Force
+          Get-DisplayResolution
       - name: Run pob-ui-test
         run: |
           cd src
