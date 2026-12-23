@@ -21,6 +21,8 @@ jobs:
           ref: ${{ github.event.pull_request.head.sha || github.sha }}
       - name: Show commit under test
         run: git -c safe.directory='*' rev-parse HEAD
+      - name: List package versions
+        run: apk info -v | sort
       - name: Run tests
         run: |
           # tee keeps the output visible if a spec hangs; the pipe would hide busted's exit code.
@@ -45,6 +47,8 @@ jobs:
           ref: ${{ github.event.pull_request.head.sha || github.sha }}
       - name: Show commit under test
         run: git -c safe.directory='*' rev-parse HEAD
+      - name: List package versions
+        run: apk info -v | sort
       - name: Regenerate ModCache
         env:
           LUA_PATH: ../runtime/lua/?.lua;../runtime/lua/?/init.lua
@@ -64,7 +68,7 @@ jobs:
           ref: ${{ github.event.pull_request.head.sha || github.sha }}
           fetch-depth: 0
       - name: Install LuaJIT
-        run: sudo apt-get update -qq && sudo apt-get install -y --no-install-recommends luajit
+        run: sudo apt-get update -qq && sudo apt-get install -y --no-install-recommends luajit && dpkg-query -W 'luajit*' 'libluajit*'
       - name: Audit host contract
         env:
           # On a push to dev this compares dev with itself, so the src/ check only

@@ -74,6 +74,8 @@ jobs:
       # so install the version the release builds use.
       - name: Install LuaJIT 2.1.1782381659
         run: pacman --noconfirm -U https://repo.msys2.org/mingw/ucrt64/mingw-w64-ucrt-x86_64-luajit-2.1.1782381659-1-any.pkg.tar.zst
+      - name: List package versions
+        run: pacman -Q
       - name: Configure & Build
         run: |
           cmake -S app -B build-win -G Ninja -DCMAKE_BUILD_TYPE=Release
@@ -86,15 +88,35 @@ jobs:
       - name: Run pob-selftest
         run: |
           cd src
-          QT_FORCE_STDERR_LOGGING=1 ../build-win/pob-selftest.exe "$PWD" "$PWD/../runtime" "$PWD/../app/lua/pob_host.lua"
+          rc=0
+          QT_FORCE_STDERR_LOGGING=1 ../build-win/pob-selftest.exe "$PWD" "$PWD/../runtime" "$PWD/../app/lua/pob_host.lua" > ../selftest.log 2>&1 || rc=$?
+          cat ../selftest.log
+          [ "$rc" -eq 0 ] || exit "$rc"
+          # Counts guard against a shortened list passing. Raise the minimum when checks are added.
+          n=$(grep -c ' ok = true ' ../selftest.log || true)
+          echo "pob-selftest: $n checks passed (minimum 56)"
+          [ "$n" -ge 56 ] || exit 1
       - name: Run pob-qt --headless
         run: |
           cd src
-          QT_FORCE_STDERR_LOGGING=1 ../build-win/pob-qt.exe --headless --src "$PWD" --runtime "$PWD/../runtime" --host "$PWD/../app/lua/pob_host.lua"
+          rc=0
+          QT_FORCE_STDERR_LOGGING=1 ../build-win/pob-qt.exe --headless --src "$PWD" --runtime "$PWD/../runtime" --host "$PWD/../app/lua/pob_host.lua" > ../headless.log 2>&1 || rc=$?
+          cat ../headless.log
+          [ "$rc" -eq 0 ] || exit "$rc"
+          # Counts guard against a shortened list passing. Raise the minimum when checks are added.
+          n=$(grep -c ' ok = true ' ../headless.log || true)
+          echo "pob-qt --headless: $n checks passed (minimum 56)"
+          [ "$n" -ge 56 ] || exit 1
       - name: Run calc parity
         run: |
           cd src
-          QT_FORCE_STDERR_LOGGING=1 ../build-win/pob-selftest.exe "$PWD" "$PWD/../runtime" "$PWD/../tools/qt_calc_parity.lua"
+          rc=0
+          QT_FORCE_STDERR_LOGGING=1 ../build-win/pob-selftest.exe "$PWD" "$PWD/../runtime" "$PWD/../tools/qt_calc_parity.lua" > ../parity.log 2>&1 || rc=$?
+          cat ../parity.log
+          [ "$rc" -eq 0 ] || exit "$rc"
+          n=$(grep -c 'loaded+calculated OK' ../parity.log || true)
+          echo "calc parity: $n of 5 builds loaded"
+          [ "$n" -eq 5 ] || exit 1
       # The runner starts at 1024x768, which clips the app window the UI tests drive.
       - name: Set display to 1920x1080
         shell: pwsh
@@ -118,5 +140,6 @@ jobs:
         shell: pwsh
         run: |
           python -m pip install --quiet pillow numpy
+          python -m pip freeze
           python tools/verify_style.py --capture-dir app/tests/capture-baseline
           python tools/verify_views_smoke.py --help
