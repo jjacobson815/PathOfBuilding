@@ -9,16 +9,19 @@ on:
 jobs:
   run_tests:
     runs-on: ubuntu-latest
-    container: ghcr.io/pathofbuildingcommunity/pathofbuilding-tests:latest
+    container: ghcr.io/pathofbuildingcommunity/pathofbuilding-tests@sha256:171dc3da232b8c874882e4ae3b3aa4a6e130a6c9450a31904b312435a6bf5daf
     steps:
+      - name: Install git dependency
+        run: apk add git
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           # Test the pull request's own head commit, not GitHub's temporary merge commit.
           ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - name: Show commit under test
+        run: git -c safe.directory='*' rev-parse HEAD
       - name: Run tests
         run: |
-          echo "Commit under test: ${{ github.event.pull_request.head.sha || github.sha }}"
           rc=0
           busted --lua=luajit > specs.log 2>&1 || rc=$?
           cat specs.log
@@ -31,15 +34,17 @@ jobs:
 
   check_modcache:
     runs-on: ubuntu-latest
-    container: ghcr.io/pathofbuildingcommunity/pathofbuilding-tests:latest
+    container: ghcr.io/pathofbuildingcommunity/pathofbuilding-tests@sha256:171dc3da232b8c874882e4ae3b3aa4a6e130a6c9450a31904b312435a6bf5daf
     steps:
       - name: Install git dependency
         run: apk add git
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           # Test the pull request's own head commit, not GitHub's temporary merge commit.
           ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - name: Show commit under test
+        run: git -c safe.directory='*' rev-parse HEAD
       - name: Regenerate ModCache
         env:
           LUA_PATH: ../runtime/lua/?.lua;../runtime/lua/?/init.lua
@@ -54,7 +59,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           ref: ${{ github.event.pull_request.head.sha || github.sha }}
           fetch-depth: 0

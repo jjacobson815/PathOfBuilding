@@ -40,6 +40,7 @@ echo "=== HEADLESS MODE (pob-qt --headless, no display) ==="
 echo "=== GUI SMOKE TEST (offscreen, SIGKILL-safe) ==="
 # Use SIGKILL (not SIGTERM): the offscreen Qt surface ignores SIGTERM, which
 # would leave a zombie that wedges the Docker daemon. SIGKILL guarantees cleanup.
+rc=0
 QT_QPA_PLATFORM=offscreen timeout -s KILL 12 "$BUILD"/pob-qt --src "$SRC/src" --runtime "$SRC/runtime" || rc=$?
 if [ "${rc:-0}" -eq 124 ] || [ "${rc:-0}" -eq 137 ]; then
     echo "GUI ran with no crash (offscreen platform, killed after timeout)"

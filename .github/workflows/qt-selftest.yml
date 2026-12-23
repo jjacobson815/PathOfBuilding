@@ -15,14 +15,14 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           # Test the pull request's own head commit, not GitHub's temporary merge commit.
           ref: ${{ github.event.pull_request.head.sha || github.sha }}
       - name: Set up Docker Buildx
-        uses: docker/setup-buildx-action@v3
+        uses: docker/setup-buildx-action@8d2750c68a42422c14e847fe6c8ac0403b4cbd6f # v3
       - name: Build dev image
-        uses: docker/build-push-action@v5
+        uses: docker/build-push-action@ca052bb54ab0790a636c9b5f226502c73d547a25 # v5
         with:
           context: .
           file: docker/Dockerfile.dev
@@ -43,14 +43,14 @@ jobs:
         shell: msys2 {0}
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           # Test the pull request's own head commit, not GitHub's temporary merge commit.
           ref: ${{ github.event.pull_request.head.sha || github.sha }}
       # MSYS2 no longer builds luajit, qt6-declarative or qt6-imageformats for MINGW64.
       # UCRT64 is the same GCC toolchain on the newer Windows C runtime.
       - name: Set up MSYS2 UCRT64
-        uses: msys2/setup-msys2@v2
+        uses: msys2/setup-msys2@44f5200f40cc9c28b5d3fdc83540783f92d61f5e # v2
         with:
           msystem: UCRT64
           update: false
@@ -63,13 +63,18 @@ jobs:
             mingw-w64-ucrt-x86_64-qt6-declarative
             mingw-w64-ucrt-x86_64-qt6-svg
             mingw-w64-ucrt-x86_64-qt6-imageformats
-            mingw-w64-ucrt-x86_64-luajit
             mingw-w64-ucrt-x86_64-curl
             mingw-w64-ucrt-x86_64-zlib
             mingw-w64-ucrt-x86_64-python
+      - name: Show commit under test
+        shell: pwsh
+        run: git rev-parse HEAD
+      # Newer LuaJIT packages reject the "#@ SimpleGraphic" first line of src/Launch.lua,
+      # so install the version the release builds use.
+      - name: Install LuaJIT 2.1.1782381659
+        run: pacman --noconfirm -U https://repo.msys2.org/mingw/ucrt64/mingw-w64-ucrt-x86_64-luajit-2.1.1782381659-1-any.pkg.tar.zst
       - name: Configure & Build
         run: |
-          echo "Commit under test: ${{ github.event.pull_request.head.sha || github.sha }}"
           cmake -S app -B build-win -G Ninja -DCMAKE_BUILD_TYPE=Release
           ninja -C build-win pob-selftest pob-qt pob-ui-test
       - name: Run QML lint
