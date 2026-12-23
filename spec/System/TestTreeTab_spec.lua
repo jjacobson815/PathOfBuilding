@@ -105,7 +105,9 @@ describe("TreeTab", function()
 			local newTitle = "Copied Tree"
 			local newSpec = build.treeTab:CopyTree(1, newTitle)
 
-			assert.is_not.same(build.treeTab.specList[1], newSpec)
+			-- Compare identity and title: a deep compare of two whole specs can run for minutes, depending on table order
+			assert.are_not.equal(build.treeTab.specList[1], newSpec)
+			assert.are_not.equal(build.treeTab.specList[1].title, newSpec.title)
 			assert.are.equals(newTitle, newSpec.title)
 		end)
 
@@ -194,7 +196,9 @@ describe("TreeTab", function()
 
 			assert.are.equals(2, copy1.id)
 			assert.are.equals(3, copy2.id)
-			assert.are.not_same(copy1, copy2)
+			-- Compare identity and title: a deep compare of two whole specs can run for minutes, depending on table order
+			assert.are_not.equal(copy1, copy2)
+			assert.are_not.equal(copy1.title, copy2.title)
 		end)
 
 		it("Copies from copied spec", function()
