@@ -89,7 +89,7 @@ Item {
             wait(20)
 
             // AC-01: Toggle a config checkbox and verify live output refresh
-            var chkBoxes = uiTest.findObjectsByPrefix(view, "pob.configRow.checkCtrl")
+            var chkBoxes = Oracle.waitForObjects(tc, uiTest, view, "pob.configRow.checkCtrl", 1)
             verify(chkBoxes.length > 0)
             var outBefore = luaEngine.getOutput()
             verify(outBefore && outBefore.player)

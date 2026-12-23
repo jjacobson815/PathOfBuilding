@@ -23,24 +23,58 @@ cmake --build . -j"$(nproc)"
 # manifest.xml is read via the engine's "../manifest.xml" fallback.
 cd "$SRC/src"
 
+echo "=== PACKAGE VERSIONS ==="
+apk info -v | sort
+
+# Prints a log, then fails unless enough checks passed, so that a shortened
+# list cannot pass. Raise the minimum when checks are added.
+require_checks() {
+    cat "$1"
+    n=$(grep -c ' ok = true ' "$1" || true)
+    echo "$2: $n checks passed (minimum 56)"
+    [ "$n" -ge 56 ]
+}
+
 echo "=== SELFTEST (headless bridge verification) ==="
-timeout 60 "$BUILD"/pob-selftest "$SRC/src" "$SRC/runtime"
-st_rc=$?
-if [ "$st_rc" -eq 124 ]; then
-    echo "SELFTEST TIMED OUT (60s) -- possible hang"
+st_rc=0
+timeout 60 "$BUILD"/pob-selftest "$SRC/src" "$SRC/runtime" > "$BUILD/selftest.log" 2>&1 || st_rc=$?
+if [ "$st_rc" -ne 0 ]; then
+    cat "$BUILD/selftest.log"
+    echo "SELFTEST FAILED (exit $st_rc; 124 or 143 means it timed out after 60s)"
+    exit 1
 fi
+require_checks "$BUILD/selftest.log" "pob-selftest"
+
+echo "=== CALC PARITY (five sample builds load and calculate) ==="
+rc=0
+"$BUILD"/pob-selftest "$SRC/src" "$SRC/runtime" "$SRC/tools/qt_calc_parity.lua" > "$BUILD/parity.log" 2>&1 || rc=$?
+cat "$BUILD/parity.log"
+[ "$rc" -eq 0 ] || exit "$rc"
+n=$(grep -c 'loaded+calculated OK' "$BUILD/parity.log" || true)
+echo "calc parity: $n of 5 builds loaded"
+[ "$n" -eq 5 ]
 
 echo "=== HEADLESS MODE (pob-qt --headless, no display) ==="
-"$BUILD"/pob-qt --headless --src "$SRC/src" --runtime "$SRC/runtime" && echo "HEADLESS OK" || { echo "HEADLESS FAILED"; exit 1; }
+rc=0
+"$BUILD"/pob-qt --headless --src "$SRC/src" --runtime "$SRC/runtime" > "$BUILD/headless.log" 2>&1 || rc=$?
+if [ "$rc" -ne 0 ]; then
+    cat "$BUILD/headless.log"
+    echo "HEADLESS FAILED"
+    exit 1
+fi
+require_checks "$BUILD/headless.log" "pob-qt --headless"
+echo "HEADLESS OK"
 
 echo "=== GUI SMOKE TEST (offscreen, SIGKILL-safe) ==="
 # Use SIGKILL (not SIGTERM): the offscreen Qt surface ignores SIGTERM, which
 # would leave a zombie that wedges the Docker daemon. SIGKILL guarantees cleanup.
+rc=0
 QT_QPA_PLATFORM=offscreen timeout -s KILL 12 "$BUILD"/pob-qt --src "$SRC/src" --runtime "$SRC/runtime" || rc=$?
 if [ "${rc:-0}" -eq 124 ] || [ "${rc:-0}" -eq 137 ]; then
     echo "GUI ran with no crash (offscreen platform, killed after timeout)"
 else
-    echo "GUI exited with code ${rc:-0}"
+    echo "GUI SMOKE FAILED: exited on its own with code ${rc:-0}"
+    exit 1
 fi
 
 echo "DONE"

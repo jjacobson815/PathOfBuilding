@@ -1,7 +1,7 @@
 name: Run Tests
 on:
   push:
-    branches: [ dev, main, master ]
+    branches: [ dev, main, master, 'ci/**', 'release/**' ]
   pull_request:
     branches: [ dev, main, master ]
   workflow_dispatch:
@@ -9,21 +9,46 @@ on:
 jobs:
   run_tests:
     runs-on: ubuntu-latest
-    container: ghcr.io/pathofbuildingcommunity/pathofbuilding-tests:latest
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-      - name: Run tests
-        run: busted --lua=luajit
-
-  check_modcache:
-    runs-on: ubuntu-latest
-    container: ghcr.io/pathofbuildingcommunity/pathofbuilding-tests:latest
+    timeout-minutes: 15
+    container: ghcr.io/pathofbuildingcommunity/pathofbuilding-tests@sha256:171dc3da232b8c874882e4ae3b3aa4a6e130a6c9450a31904b312435a6bf5daf
     steps:
       - name: Install git dependency
         run: apk add git
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          # Test the pull request's own head commit, not GitHub's temporary merge commit.
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - name: Show commit under test
+        run: git -c safe.directory='*' rev-parse HEAD
+      - name: List package versions
+        run: apk info -v | sort
+      - name: Run tests
+        run: |
+          # tee keeps the output visible if a spec hangs; the pipe would hide busted's exit code.
+          { rc=0; busted --lua=luajit 2>&1 || rc=$?; echo "$rc" > specs.rc; } | tee specs.log
+          [ "$(cat specs.rc)" -eq 0 ] || exit 1
+          # A skipped (pending) spec is not a pass, and neither is an empty run.
+          grep -Eq '^[1-9][0-9]* successes / 0 failures / 0 errors / 0 pending' specs.log || {
+            echo "FAIL: expected a summary with successes and no failures, errors or pending specs"
+            exit 1
+          }
+
+  check_modcache:
+    runs-on: ubuntu-latest
+    container: ghcr.io/pathofbuildingcommunity/pathofbuilding-tests@sha256:171dc3da232b8c874882e4ae3b3aa4a6e130a6c9450a31904b312435a6bf5daf
+    steps:
+      - name: Install git dependency
+        run: apk add git
+      - name: Checkout
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          # Test the pull request's own head commit, not GitHub's temporary merge commit.
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - name: Show commit under test
+        run: git -c safe.directory='*' rev-parse HEAD
+      - name: List package versions
+        run: apk info -v | sort
       - name: Regenerate ModCache
         env:
           LUA_PATH: ../runtime/lua/?.lua;../runtime/lua/?/init.lua
@@ -32,3 +57,37 @@ jobs:
       - run: git config --global --add safe.directory $(pwd)
       - name: Check if the generated ModCache is different
         run: git diff --exit-code src/Data/ModCache.lua
+
+  static_checks:
+    name: Host contract + Lua syntax
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          fetch-depth: 0
+      - name: Install LuaJIT
+        run: sudo apt-get update -qq && sudo apt-get install -y --no-install-recommends luajit && dpkg-query -W 'luajit*' 'libluajit*'
+      - name: Audit host contract
+        env:
+          # On a push to dev this compares dev with itself, so the src/ check only
+          # has something to compare on pull requests and other branches.
+          BASE_REF: origin/${{ github.base_ref || 'dev' }}
+        run: |
+          echo "Commit under test: $(git rev-parse HEAD)"
+          # The audit passes when the base ref is missing, so require it first.
+          git rev-parse --verify "$BASE_REF^{commit}"
+          python3 tools/audit_host_contract.py --base-ref "$BASE_REF"
+      - name: Check Lua syntax
+        run: |
+          python3 - <<'PY'
+          import sys
+          from pathlib import Path
+          sys.path.insert(0, "tools")
+          from upstream_sync import check_luajit_syntax
+          ok, count, failures = check_luajit_syntax(Path.cwd(), "luajit")
+          print(f"{count} Lua files checked, {len(failures)} failed")
+          print("\n".join(failures))
+          sys.exit(0 if ok and count else 1)
+          PY

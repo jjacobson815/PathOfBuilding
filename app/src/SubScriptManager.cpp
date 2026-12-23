@@ -708,7 +708,7 @@ int l_tcp_receive(lua_State* L) {
     if (!lua_isnoneornil(L, 3)) {
         size_t plen = 0;
         const char* pp = luaL_checklstring(L, 3, &plen);
-        prefix.assign(pp, pp + plen);
+        prefix = QByteArray(pp, static_cast<qsizetype>(plen));
     }
 
     if (mode == Mode::Bytes && wantBytes == 0) {

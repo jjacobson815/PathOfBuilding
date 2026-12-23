@@ -4,7 +4,7 @@ name: Qt Self-Test & CI Matrix
 # Complements test.yml (which runs the host-agnostic busted calc-parity specs).
 on:
   push:
-    branches: [ dev, main, master ]
+    branches: [ dev, main, master, 'ci/**', 'release/**' ]
   pull_request:
     branches: [ dev, main, master ]
   workflow_dispatch:
@@ -15,11 +15,14 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          # Test the pull request's own head commit, not GitHub's temporary merge commit.
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
       - name: Set up Docker Buildx
-        uses: docker/setup-buildx-action@v3
+        uses: docker/setup-buildx-action@8d2750c68a42422c14e847fe6c8ac0403b4cbd6f # v3
       - name: Build dev image
-        uses: docker/build-push-action@v5
+        uses: docker/build-push-action@ca052bb54ab0790a636c9b5f226502c73d547a25 # v5
         with:
           context: .
           file: docker/Dockerfile.dev
@@ -28,56 +31,115 @@ jobs:
           cache-from: type=gha
           cache-to: type=gha,mode=max
       - name: Headless self-test + offscreen GUI smoke test
-        run: docker run --rm -v "${{ github.workspace }}:/workdir" -w /workdir pob-qt-dev:ci sh docker/run-selftest.sh
+        run: |
+          echo "Commit under test: $(git rev-parse HEAD)"
+          docker run --rm -v "${{ github.workspace }}:/workdir" -w /workdir pob-qt-dev:ci sh docker/run-selftest.sh
 
   windows:
-    name: Windows (MSYS2 MinGW64 Qt6 build + selftest + headless)
+    name: Windows (MSYS2 UCRT64 Qt6 build + selftest + headless)
     runs-on: windows-latest
+    timeout-minutes: 30
     defaults:
       run:
         shell: msys2 {0}
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
-      - name: Set up MSYS2 MinGW64
-        uses: msys2/setup-msys2@v2
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
-          msystem: MINGW64
+          # Test the pull request's own head commit, not GitHub's temporary merge commit.
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      # MSYS2 no longer builds luajit, qt6-declarative or qt6-imageformats for MINGW64.
+      # UCRT64 is the same GCC toolchain on the newer Windows C runtime.
+      - name: Set up MSYS2 UCRT64
+        uses: msys2/setup-msys2@44f5200f40cc9c28b5d3fdc83540783f92d61f5e # v2
+        with:
+          msystem: UCRT64
           update: false
           install: >-
-            mingw-w64-x86_64-cmake
-            mingw-w64-x86_64-ninja
-            mingw-w64-x86_64-gcc
-            mingw-w64-x86_64-pkgconf
-            mingw-w64-x86_64-qt6-base
-            mingw-w64-x86_64-qt6-declarative
-            mingw-w64-x86_64-qt6-svg
-            mingw-w64-x86_64-qt6-imageformats
-            mingw-w64-x86_64-luajit
-            mingw-w64-x86_64-curl
-            mingw-w64-x86_64-zlib
+            mingw-w64-ucrt-x86_64-cmake
+            mingw-w64-ucrt-x86_64-ninja
+            mingw-w64-ucrt-x86_64-gcc
+            mingw-w64-ucrt-x86_64-pkgconf
+            mingw-w64-ucrt-x86_64-qt6-base
+            mingw-w64-ucrt-x86_64-qt6-declarative
+            mingw-w64-ucrt-x86_64-qt6-svg
+            mingw-w64-ucrt-x86_64-qt6-imageformats
+            mingw-w64-ucrt-x86_64-curl
+            mingw-w64-ucrt-x86_64-zlib
+            mingw-w64-ucrt-x86_64-python
+      - name: Show commit under test
+        shell: pwsh
+        run: git rev-parse HEAD
+      # Newer LuaJIT packages reject the "#@ SimpleGraphic" first line of src/Launch.lua,
+      # so install the version the release builds use.
+      - name: Install LuaJIT 2.1.1782381659
+        run: pacman --noconfirm -U https://repo.msys2.org/mingw/ucrt64/mingw-w64-ucrt-x86_64-luajit-2.1.1782381659-1-any.pkg.tar.zst
+      - name: List package versions
+        run: pacman -Q
       - name: Configure & Build
         run: |
           cmake -S app -B build-win -G Ninja -DCMAKE_BUILD_TYPE=Release
           ninja -C build-win pob-selftest pob-qt pob-ui-test
       - name: Run QML lint
-        shell: pwsh
-        run: python tools/lint_qml.py
+        run: |
+          # The lint script only warns when qmllint is missing, so require it first.
+          command -v qmllint
+          python tools/lint_qml.py
       - name: Run pob-selftest
         run: |
           cd src
-          QT_FORCE_STDERR_LOGGING=1 ../build-win/pob-selftest.exe "$PWD" "$PWD/../runtime" "$PWD/../app/lua/pob_host.lua"
+          rc=0
+          QT_FORCE_STDERR_LOGGING=1 ../build-win/pob-selftest.exe "$PWD" "$PWD/../runtime" "$PWD/../app/lua/pob_host.lua" > ../selftest.log 2>&1 || rc=$?
+          cat ../selftest.log
+          [ "$rc" -eq 0 ] || exit "$rc"
+          # Counts guard against a shortened list passing. Raise the minimum when checks are added.
+          n=$(grep -c ' ok = true ' ../selftest.log || true)
+          echo "pob-selftest: $n checks passed (minimum 56)"
+          [ "$n" -ge 56 ] || exit 1
       - name: Run pob-qt --headless
         run: |
           cd src
-          QT_FORCE_STDERR_LOGGING=1 ../build-win/pob-qt.exe --headless --src "$PWD" --runtime "$PWD/../runtime" --host "$PWD/../app/lua/pob_host.lua"
+          rc=0
+          QT_FORCE_STDERR_LOGGING=1 ../build-win/pob-qt.exe --headless --src "$PWD" --runtime "$PWD/../runtime" --host "$PWD/../app/lua/pob_host.lua" > ../headless.log 2>&1 || rc=$?
+          cat ../headless.log
+          [ "$rc" -eq 0 ] || exit "$rc"
+          # Counts guard against a shortened list passing. Raise the minimum when checks are added.
+          n=$(grep -c ' ok = true ' ../headless.log || true)
+          echo "pob-qt --headless: $n checks passed (minimum 56)"
+          [ "$n" -ge 56 ] || exit 1
+      - name: Run calc parity
+        run: |
+          cd src
+          rc=0
+          QT_FORCE_STDERR_LOGGING=1 ../build-win/pob-selftest.exe "$PWD" "$PWD/../runtime" "$PWD/../tools/qt_calc_parity.lua" > ../parity.log 2>&1 || rc=$?
+          cat ../parity.log
+          [ "$rc" -eq 0 ] || exit "$rc"
+          n=$(grep -c 'loaded+calculated OK' ../parity.log || true)
+          echo "calc parity: $n of 5 builds loaded"
+          [ "$n" -eq 5 ] || exit 1
+      # The runner starts at 1024x768, which clips the app window the UI tests drive.
+      - name: Set display to 1920x1080
+        shell: pwsh
+        run: |
+          Set-DisplayResolution -Width 1920 -Height 1080 -Force
+          Get-DisplayResolution
       - name: Run pob-ui-test
         run: |
           cd src
-          QT_FORCE_STDERR_LOGGING=1 ../build-win/pob-ui-test.exe -input ../app/tests/ui
+          rc=0
+          # The default warning cap would cut the log off before the totals line.
+          QT_FORCE_STDERR_LOGGING=1 ../build-win/pob-ui-test.exe -input ../app/tests/ui -maxwarnings 100000 > ../ui-test.log 2>&1 || rc=$?
+          cat ../ui-test.log
+          [ "$rc" -eq 0 ] || exit "$rc"
+          # A skipped test is not a pass, and neither is an empty run.
+          grep -Eq '^Totals: [1-9][0-9]* passed, 0 failed, 0 skipped, 0 blacklisted' ../ui-test.log || {
+            echo "FAIL: expected a totals line with passes and nothing failed or skipped"
+            exit 1
+          }
       - name: Verify visual/smoke tooling
         shell: pwsh
         run: |
           python -m pip install --quiet pillow numpy
+          python -m pip freeze
           python tools/verify_style.py --capture-dir app/tests/capture-baseline
           python tools/verify_views_smoke.py --help
