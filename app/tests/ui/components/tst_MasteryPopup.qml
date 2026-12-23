@@ -39,10 +39,9 @@ Item {
             ])
             dlg.open()
             tryCompare(dlg, "visible", true)
-            wait(20)
 
             Oracle.findRequired(tc, uiTest, container.Window.window, "pob.mastery.root")
-            var rows = uiTest.findObjectsByPrefix(container.Window.window, "pob.mastery.row")
+            var rows = Oracle.waitForObjects(tc, uiTest, container.Window.window, "pob.mastery.row", 2)
             verify(rows.length === 2)
             var cancelBtn = Oracle.findRequired(tc, uiTest, container.Window.window, "pob.mastery.cancel")
 

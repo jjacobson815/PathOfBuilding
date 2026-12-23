@@ -4,6 +4,9 @@ var RESOLUTIONS = [
     { name: "1600x900",  w: 1600, h: 900 }
 ];
 
+// Longest time a layout or a view may take to settle before it counts as broken.
+var SETTLE_MS = 2000;
+
 function step(tc, label) {
     var delay = (typeof uiTest !== "undefined" && uiTest && uiTest.stepDelayMs)
         ? uiTest.stepDelayMs() : 0;
@@ -26,6 +29,18 @@ function findRequired(tc, uiTest, root, objectName) {
     return obj;
 }
 
+// Rows and controls made by a view appear on a later frame, so poll for them
+// instead of trusting a fixed wait on a slow machine.
+function waitForObjects(tc, uiTest, root, prefix, minCount) {
+    var found = [];
+    for (var waited = 0; waited <= SETTLE_MS; waited += 20) {
+        found = uiTest.findObjectsByPrefix(root, prefix);
+        if (found.length >= minCount) break;
+        tc.wait(20);
+    }
+    return found;
+}
+
 function assertMultiResLayout(tc, hostContainer, targetObj, uiTest, label, restoreW, restoreH, options) {
     var origW = restoreW !== undefined ? restoreW : hostContainer.width;
     var origH = restoreH !== undefined ? restoreH : hostContainer.height;
@@ -35,6 +50,12 @@ function assertMultiResLayout(tc, hostContainer, targetObj, uiTest, label, resto
         hostContainer.height = r.h;
         tc.wait(25);
         var res = uiTest.checkLayoutOracle(targetObj || hostContainer, r.w, r.h, options || ({}));
+        // A positioner has zero height until its next polish (e.g. a tooltip that
+        // has just opened). Only a problem that persists is a real one.
+        for (var waited = 0; !res.ok && waited < SETTLE_MS; waited += 50) {
+            tc.wait(50);
+            res = uiTest.checkLayoutOracle(targetObj || hostContainer, r.w, r.h, options || ({}));
+        }
         if (!res.ok) {
             var issues = res.issues || [];
             var artifact = "";

@@ -154,7 +154,7 @@ Item {
             var statBefore = readStatPanelSnapshot()
             verify(statBefore.length > 0, "StatPanel should display OccVortex stats")
 
-            var cfgChecks = uiTest.findObjectsByPrefix(win.contentItem, "pob.configRow.checkCtrl")
+            var cfgChecks = Oracle.waitForObjects(tc, uiTest, win.contentItem, "pob.configRow.checkCtrl", 1)
             verify(cfgChecks.length > 0, "Expected visible Config checkboxes")
             var statChanged = false
             for (var ci = 0; ci < cfgChecks.length && ci < 20; ci++) {
