@@ -24,11 +24,15 @@ cmake --build . -j"$(nproc)"
 cd "$SRC/src"
 
 echo "=== SELFTEST (headless bridge verification) ==="
-timeout 60 "$BUILD"/pob-selftest "$SRC/src" "$SRC/runtime"
-st_rc=$?
-if [ "$st_rc" -eq 124 ]; then
-    echo "SELFTEST TIMED OUT (60s) -- possible hang"
+st_rc=0
+timeout 60 "$BUILD"/pob-selftest "$SRC/src" "$SRC/runtime" || st_rc=$?
+if [ "$st_rc" -ne 0 ]; then
+    echo "SELFTEST FAILED (exit $st_rc; 124 or 143 means it timed out after 60s)"
+    exit 1
 fi
+
+echo "=== CALC PARITY (five sample builds load and calculate) ==="
+"$BUILD"/pob-selftest "$SRC/src" "$SRC/runtime" "$SRC/tools/qt_calc_parity.lua"
 
 echo "=== HEADLESS MODE (pob-qt --headless, no display) ==="
 "$BUILD"/pob-qt --headless --src "$SRC/src" --runtime "$SRC/runtime" && echo "HEADLESS OK" || { echo "HEADLESS FAILED"; exit 1; }
@@ -40,7 +44,8 @@ QT_QPA_PLATFORM=offscreen timeout -s KILL 12 "$BUILD"/pob-qt --src "$SRC/src" --
 if [ "${rc:-0}" -eq 124 ] || [ "${rc:-0}" -eq 137 ]; then
     echo "GUI ran with no crash (offscreen platform, killed after timeout)"
 else
-    echo "GUI exited with code ${rc:-0}"
+    echo "GUI SMOKE FAILED: exited on its own with code ${rc:-0}"
+    exit 1
 fi
 
 echo "DONE"

@@ -4,7 +4,7 @@ name: Qt Self-Test & CI Matrix
 # Complements test.yml (which runs the host-agnostic busted calc-parity specs).
 on:
   push:
-    branches: [ dev, main, master ]
+    branches: [ dev, main, master, 'ci/**', 'release/**' ]
   pull_request:
     branches: [ dev, main, master ]
   workflow_dispatch:
@@ -16,6 +16,9 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          # Test the pull request's own head commit, not GitHub's temporary merge commit.
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@v3
       - name: Build dev image
@@ -28,7 +31,9 @@ jobs:
           cache-from: type=gha
           cache-to: type=gha,mode=max
       - name: Headless self-test + offscreen GUI smoke test
-        run: docker run --rm -v "${{ github.workspace }}:/workdir" -w /workdir pob-qt-dev:ci sh docker/run-selftest.sh
+        run: |
+          echo "Commit under test: $(git rev-parse HEAD)"
+          docker run --rm -v "${{ github.workspace }}:/workdir" -w /workdir pob-qt-dev:ci sh docker/run-selftest.sh
 
   windows:
     name: Windows (MSYS2 MinGW64 Qt6 build + selftest + headless)
@@ -39,6 +44,9 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          # Test the pull request's own head commit, not GitHub's temporary merge commit.
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
       - name: Set up MSYS2 MinGW64
         uses: msys2/setup-msys2@v2
         with:
@@ -58,6 +66,7 @@ jobs:
             mingw-w64-x86_64-zlib
       - name: Configure & Build
         run: |
+          echo "Commit under test: ${{ github.event.pull_request.head.sha || github.sha }}"
           cmake -S app -B build-win -G Ninja -DCMAKE_BUILD_TYPE=Release
           ninja -C build-win pob-selftest pob-qt pob-ui-test
       - name: Run QML lint
@@ -71,10 +80,23 @@ jobs:
         run: |
           cd src
           QT_FORCE_STDERR_LOGGING=1 ../build-win/pob-qt.exe --headless --src "$PWD" --runtime "$PWD/../runtime" --host "$PWD/../app/lua/pob_host.lua"
+      - name: Run calc parity
+        run: |
+          cd src
+          QT_FORCE_STDERR_LOGGING=1 ../build-win/pob-selftest.exe "$PWD" "$PWD/../runtime" "$PWD/../tools/qt_calc_parity.lua"
       - name: Run pob-ui-test
         run: |
           cd src
-          QT_FORCE_STDERR_LOGGING=1 ../build-win/pob-ui-test.exe -input ../app/tests/ui
+          rc=0
+          # The default warning cap would cut the log off before the totals line.
+          QT_FORCE_STDERR_LOGGING=1 ../build-win/pob-ui-test.exe -input ../app/tests/ui -maxwarnings 100000 > ../ui-test.log 2>&1 || rc=$?
+          cat ../ui-test.log
+          [ "$rc" -eq 0 ] || exit "$rc"
+          # A skipped test is not a pass, and neither is an empty run.
+          grep -Eq '^Totals: [1-9][0-9]* passed, 0 failed, 0 skipped, 0 blacklisted' ../ui-test.log || {
+            echo "FAIL: expected a totals line with passes and nothing failed or skipped"
+            exit 1
+          }
       - name: Verify visual/smoke tooling
         shell: pwsh
         run: |
