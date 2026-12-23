@@ -59,7 +59,9 @@ PopupBase {
                    Qt.rect(o.x, o.y, win ? win.width : host.width, win ? win.height : host.height))
     }
 
-    onClosed: tip.hide()
+    // Also take the tooltip out of the window's popup layer: this popup owns it,
+    // so left there it keeps the closed popup blocking every click below.
+    onClosed: { tip.hide(); tip.parent = null }
 
     ColumnLayout {
         spacing: 6

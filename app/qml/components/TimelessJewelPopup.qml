@@ -431,12 +431,13 @@ PopupBase {
                 } }
             Button { implicitWidth: 80; implicitHeight: 20; label: "Reset"
                 onClicked: { root.apply(luaEngine.invoke("pob_timelessReset", [])); root.selIndex = -1; root.highlightIndex = -1; root.tradeStarted = false } }
-            Button { implicitWidth: 80; implicitHeight: 20; label: "Cancel"
+            Button { objectName: "pob.timeless.btn_cancel"; implicitWidth: 80; implicitHeight: 20; label: "Cancel"
                 onClicked: root.close() }
             Label { id: msgLabel; size: 14; visible: label.length > 0 }
         }
     }
 
     property Tooltip resTip: Tooltip { z: 1000 }
-    onClosed: resTip.hide()
+    // Detach it too, or the closed popup keeps blocking clicks (see MasteryPopup).
+    onClosed: { resTip.hide(); resTip.parent = null }
 }

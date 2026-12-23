@@ -108,6 +108,7 @@ flowchart TD
 *   **AC-03 (Automagical Width Calculation):** Given longest effect label measures 280px, `listWidth` evaluates to `292px` (280 + 12).
 *   **AC-04 (Tooltip Preview on Hover):** When hovering row 0, `tip.visible` becomes `true` and contains lines returned from `pob_previewMasteryEffect`.
 *   **AC-05 (Selection Execution):** Clicking an option row invokes `pob_selectMasteryEffect`, emits `selectedEffect()`, and closes the dialog.
+*   **AC-06 (Main Window Usable After Close):** After hovering an option, closing by picking it or with Escape hides `tip` and detaches it (`tip.parent = null`), and the next click reaches the main window. The preview shows again on the next opening.
 
 --------------------------------------------------------------------------------
 

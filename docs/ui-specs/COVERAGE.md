@@ -3,7 +3,7 @@
 - **Total QML files:** 86
 - **Mapped to specs:** 86/86
 - **Mapped to QuickTest suites:** 86/86
-- **Total Acceptance Criteria (AC-XX):** 424
+- **Total Acceptance Criteria (AC-XX):** 426
 
 | QML File | UI Spec | QuickTest Suite | AC Count |
 | --- | --- | --- | ---: |
@@ -48,7 +48,7 @@
 | `app/qml/components/Label.qml` | `docs/ui-specs/components/Label.md` | `app/tests/ui/components/tst_Label.qml` | 4 |
 | `app/qml/components/LoadoutManagePopup.qml` | `docs/ui-specs/components/LoadoutManagePopup.md` | `app/tests/ui/components/tst_LoadoutManagePopup.qml` | 5 |
 | `app/qml/components/MainSkillPanel.qml` | `docs/ui-specs/components/MainSkillPanel.md` | `app/tests/ui/components/tst_MainSkillPanel.qml` | 5 |
-| `app/qml/components/MasteryPopup.qml` | `docs/ui-specs/components/MasteryPopup.md` | `app/tests/ui/components/tst_MasteryPopup.qml` | 5 |
+| `app/qml/components/MasteryPopup.qml` | `docs/ui-specs/components/MasteryPopup.md` | `app/tests/ui/components/tst_MasteryPopup.qml` | 6 |
 | `app/qml/components/MessagePopup.qml` | `docs/ui-specs/components/MessagePopup.md` | `app/tests/ui/components/tst_MessagePopup.qml` | 4 |
 | `app/qml/components/NewFolderPopup.qml` | `docs/ui-specs/components/NewFolderPopup.md` | `app/tests/ui/components/tst_NewFolderPopup.qml` | 5 |
 | `app/qml/components/OptionsDialog.qml` | `docs/ui-specs/components/OptionsDialog.md` | `app/tests/ui/components/tst_OptionsDialog.qml` | 5 |
@@ -71,7 +71,7 @@
 | `app/qml/components/TattooPopup.qml` | `docs/ui-specs/components/TattooPopup.md` | `app/tests/ui/components/tst_TattooPopup.qml` | 5 |
 | `app/qml/components/TextInputPopup.qml` | `docs/ui-specs/components/TextInputPopup.md` | `app/tests/ui/components/tst_TextInputPopup.qml` | 5 |
 | `app/qml/components/TextListControl.qml` | `docs/ui-specs/components/TextListControl.md` | `app/tests/ui/components/tst_TextListControl.qml` | 4 |
-| `app/qml/components/TimelessJewelPopup.qml` | `docs/ui-specs/components/TimelessJewelPopup.md` | `app/tests/ui/components/tst_TimelessJewelPopup.qml` | 5 |
+| `app/qml/components/TimelessJewelPopup.qml` | `docs/ui-specs/components/TimelessJewelPopup.md` | `app/tests/ui/components/tst_TimelessJewelPopup.qml` | 6 |
 | `app/qml/components/Toast.qml` | `docs/ui-specs/components/Toast.md` | `app/tests/ui/components/tst_Toast.qml` | 4 |
 | `app/qml/components/ToastStack.qml` | `docs/ui-specs/components/ToastStack.md` | `app/tests/ui/components/tst_ToastStack.qml` | 4 |
 | `app/qml/components/Tooltip.qml` | `docs/ui-specs/components/Tooltip.md` | `app/tests/ui/components/tst_Tooltip.qml` | 5 |

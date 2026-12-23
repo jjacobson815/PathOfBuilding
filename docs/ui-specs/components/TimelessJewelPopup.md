@@ -114,6 +114,7 @@ flowchart TD
 *   **AC-03 (Paged Virtual Result Loading):** Scrolling `resultList` past index 200 triggers `pob_timelessGetResults` for page offset 201 without frame drops.
 *   **AC-04 (Double-Click Item Addition):** Double-clicking a search result row invokes `pob_timelessAddJewelToBuild` and displays a confirmation toast.
 *   **AC-05 (Trade URL Generation):** Selecting 3 seed rows and clicking `Copy Trade URL` formats valid official trade query JSON.
+*   **AC-06 (Main Window Usable After Close):** After hovering a result, closing with Cancel or Escape hides `resTip` and detaches it (`resTip.parent = null`), and the next click reaches the main window. The tooltip shows again on the next opening.
 
 --------------------------------------------------------------------------------
 
