@@ -30,7 +30,7 @@ Head over to the [GitHub Releases](https://github.com/jjacobson815/PathOfBuildin
 
 > **Release Notes (v1):**
 > * **Unsigned binaries:** v1 installers and executables are not yet Authenticode-signed. Windows SmartScreen may show a warning on first launch (*More info -> Run anyway*).
-> * **Build & settings location:** Builds and `Settings.xml` are stored in the OS-standard per-user app-data directory (`%LOCALAPPDATA%\Path of Building` on Windows, `~/.local/share/Path of Building` on Linux) to avoid Windows Defender Controlled Folder Access and OneDrive sync blocks in `Documents`. You can point builds at any folder via **Options -> Build save path** (or override the base folder with `POB_USER_DIR`).
+> * **Build & settings location:** Builds and `Settings.xml` are stored in the OS-standard per-user app-data directory (`%LOCALAPPDATA%\Path of Building` on Windows, `~/.local/share/Path of Building` on Linux) to avoid Windows Defender Controlled Folder Access and OneDrive sync blocks in `Documents`. On first start after updating, existing `Settings.xml` and `Builds/` (including subfolders) are automatically copied once from `Documents\Path of Building` without modifying or deleting the originals (any `Build save path` pointing at the old `Documents` location is updated to the new folder, while other custom paths are preserved). You can point builds at any folder via **Options -> Build save path** (or override the base folder with `POB_USER_DIR`).
 > * **Update notifications:** Checks `jjacobson815/PathOfBuilding` GitHub Releases asynchronously on startup (and via **About -> Check for Updates**) and opens the release page in your browser.
 > * **Deferred to v1.1:** In-app trade site search / `"Buy similar"` tooling is deferred to post-v1.
 

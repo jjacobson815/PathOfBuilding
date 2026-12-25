@@ -23,6 +23,7 @@ add_executable(pob-qt
     src/AppBootstrap.cpp
     src/AppBootstrap.h
     src/LuaEngine.cpp
+    src/UserDataMigration.cpp
     src/SubScriptManager.cpp
     src/TextMetrics.cpp
     src/Theme.cpp
@@ -70,6 +71,7 @@ target_compile_definitions(pob-qt PRIVATE
 add_executable(pob-selftest
     src/selftest.cpp
     src/LuaEngine.cpp
+    src/UserDataMigration.cpp
     src/SubScriptManager.cpp
     src/TextMetrics.cpp
     src/luabridge.cpp
@@ -104,6 +106,7 @@ add_executable(pob-ui-test
     src/AppBootstrap.cpp
     src/AppBootstrap.h
     src/LuaEngine.cpp
+    src/UserDataMigration.cpp
     src/SubScriptManager.cpp
     src/TextMetrics.cpp
     src/Theme.cpp
@@ -153,6 +156,24 @@ add_test(
     NAME pob-ui-test
     COMMAND pob-ui-test -input ${CMAKE_CURRENT_SOURCE_DIR}/tests/ui
     WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/../src
+)
+
+# --- One-time user-data migration unit tests (temporary folders only) ------
+add_executable(pob-migration-test
+    tests/test_user_data_migration.cpp
+    src/UserDataMigration.cpp
+    src/UserDataMigration.h
+)
+target_include_directories(pob-migration-test PRIVATE
+    ${CMAKE_CURRENT_SOURCE_DIR}/src
+)
+target_link_libraries(pob-migration-test PRIVATE
+    Qt6::Core
+    Qt6::Test
+)
+add_test(
+    NAME pob-migration-test
+    COMMAND pob-migration-test
 )
 
 # --- Phase 6c: self-contained distribution layout -------------------------

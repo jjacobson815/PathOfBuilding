@@ -4,6 +4,7 @@
 #include "luabridge.h"
 #include "TextMetrics.h"
 #include "TlsCa.h"
+#include "UserDataMigration.h"
 
 #include <QDebug>
 #ifndef POB_NO_GUI
@@ -82,7 +83,8 @@ bool LuaEngine::init(const QString& srcDir, const QString& runtimeDir, const QSt
     // Documents, without hardcoding any path. An optional POB_USER_DIR env var
     // overrides the base directory (e.g. for portable setups or tests); users
     // can also override the builds folder in Options -> Build save path.
-    m_userDir = qEnvironmentVariable("POB_USER_DIR").trimmed();
+    const QString envUserDir = qEnvironmentVariable("POB_USER_DIR").trimmed();
+    m_userDir = envUserDir;
     if (m_userDir.isEmpty())
         m_userDir = QStandardPaths::writableLocation(QStandardPaths::GenericDataLocation);
     if (m_userDir.isEmpty())
@@ -96,6 +98,28 @@ bool LuaEngine::init(const QString& srcDir, const QString& runtimeDir, const QSt
     }
     if (!QDir(m_userDir).exists())
         QDir().mkpath(m_userDir);
+
+    // One-time non-destructive copy of legacy Settings.xml and Builds/ from
+    // Documents/Path of Building into the new app-data folder BEFORE the Lua
+    // engine reads Settings.xml or scans Builds/. Skipped when POB_USER_DIR is
+    // set or in developer runs from a source checkout.
+    m_migrationWarning.clear();
+    if (pob::shouldRunStartupMigration(m_srcDir, m_runtimeDir, m_devMode, envUserDir)) {
+        const QString docsDir = QStandardPaths::writableLocation(QStandardPaths::DocumentsLocation);
+        if (!docsDir.isEmpty()) {
+            const QString oldRoot = QDir::fromNativeSeparators(docsDir) + QStringLiteral("/Path of Building");
+            const QString newRoot = m_userDir + QStringLiteral("/Path of Building");
+            const pob::MigrationResult mr = pob::migrateUserData(oldRoot, newRoot);
+            if (mr.status == pob::MigrationResult::Status::Migrated) {
+                qDebug().noquote() << "[migration] copied" << mr.filesCopied
+                                   << "file(s) from" << mr.oldRoot << "to" << mr.newRoot;
+            } else if (mr.status == pob::MigrationResult::Status::Incomplete) {
+                m_migrationWarning = mr.warningMessage;
+                qWarning().noquote() << "[migration] incomplete copy from" << mr.oldRoot
+                                     << "to" << mr.newRoot << "failed:" << mr.failedItems;
+            }
+        }
+    }
 
     // Phase 1.2a: create the .tgf-backed text-measurement engine before the host
     // bootstrap runs, so DrawStringWidth/DrawStringCursorIndex are real from the
