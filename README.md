@@ -18,7 +18,7 @@ A native **C++ / Qt6 / QML** desktop port of [Path of Building Community](https:
 - **Native C++ / Qt6 Host + Embedded LuaJIT (GC64):** Preserves 100% calculation fidelity by running the upstream LuaJIT calculation engine unmodified behind a clean C++ bridge (`AppBootstrap` + Qt property/model bindings), eliminating legacy SimpleGraphic rendering constraints.
 - **GPU Scene-Graph Passive Tree Renderer:** Hardware-accelerated Qt Quick scene graph supporting 39+ passive tree versions (including modern WebP ascendancy/bloodline assets), jewel radius overlays, cluster jewels, alternate path tracing, and node power heat maps.
 - **Automated Verification Suite (`321/321` Passing):** Backed by a QML linter, unified `AppBootstrap`, **321 `Qt6::QuickTest` UI component & view tests** across 86 suites, XML persistence selftests, and an 8-view standalone deployment visual capture smoke test (`app/tests/capture-baseline/`).
-- **Zero-Friction Packaging & Migration:** Ships both an NSIS Windows Installer (with `pob://` URI handler) and a self-contained Portable ZIP sharing `Documents/Path of Building` cleanly with legacy PoB.
+- **Zero-Friction Packaging & Migration:** Ships both an NSIS Windows Installer (with `pob://` URI handler) and a self-contained Portable ZIP storing builds and settings in the OS app-data directory (`%LOCALAPPDATA%/Path of Building` on Windows, `~/.local/share/Path of Building` on Linux — configurable via **Options -> Build save path** or `POB_USER_DIR`).
 
 ---
 
@@ -30,7 +30,7 @@ Head over to the [GitHub Releases](https://github.com/jjacobson815/PathOfBuildin
 
 > **Release Notes (v1):**
 > * **Unsigned binaries:** v1 installers and executables are not yet Authenticode-signed. Windows SmartScreen may show a warning on first launch (*More info -> Run anyway*).
-> * **Shared build folder:** Builds and `Settings.xml` are shared with legacy PoB in `Documents/Path of Building` for zero-friction migration. Avoid running legacy PoB and `pob-qt` at the same time.
+> * **Build & settings location:** Builds and `Settings.xml` are stored in the OS-standard per-user app-data directory (`%LOCALAPPDATA%\Path of Building` on Windows, `~/.local/share/Path of Building` on Linux) to avoid Windows Defender Controlled Folder Access and OneDrive sync blocks in `Documents`. You can point builds at any folder via **Options -> Build save path** (or override the base folder with `POB_USER_DIR`).
 > * **Update notifications:** Checks `jjacobson815/PathOfBuilding` GitHub Releases asynchronously on startup (and via **About -> Check for Updates**) and opens the release page in your browser.
 > * **Deferred to v1.1:** In-app trade site search / `"Buy similar"` tooling is deferred to post-v1.
 

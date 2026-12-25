@@ -74,15 +74,26 @@ bool LuaEngine::init(const QString& srcDir, const QString& runtimeDir, const QSt
         m_updateRepo = QStringLiteral(POB_UPDATE_REPO);
     m_clock.start();   // monotonic clock backing GetTime (ms since init)
 
-    // GetUserPath() must return the Documents dir; the engine appends
-    // "/Path of Building/" (Main.lua), so returning Documents/Path of Building
-    // would double-append and hide every existing user's build library. The old
-    // value (QDir::tempPath()+"/pob-qt") pointed at an OS-wipeable throwaway dir,
-    // so existing users saw an empty library + reset settings. Fall back to
-    // ~/Documents if the standard location is unavailable.
-    m_userDir = QStandardPaths::writableLocation(QStandardPaths::DocumentsLocation);
+    // GetUserPath() returns the OS-standard per-user application data parent
+    // directory; the engine appends "/Path of Building/" (Main.lua). Using
+    // GenericDataLocation (%LOCALAPPDATA% on Windows, ~/.local/share on Linux,
+    // ~/Library/Application Support on macOS) avoids Windows Defender
+    // Controlled Folder Access blocks and OneDrive hydration issues that affect
+    // Documents, without hardcoding any path. An optional POB_USER_DIR env var
+    // overrides the base directory (e.g. for portable setups or tests); users
+    // can also override the builds folder in Options -> Build save path.
+    m_userDir = qEnvironmentVariable("POB_USER_DIR").trimmed();
     if (m_userDir.isEmpty())
-        m_userDir = QDir::homePath() + "/Documents";
+        m_userDir = QStandardPaths::writableLocation(QStandardPaths::GenericDataLocation);
+    if (m_userDir.isEmpty())
+        m_userDir = QStandardPaths::writableLocation(QStandardPaths::GenericConfigLocation);
+    if (m_userDir.isEmpty())
+        m_userDir = QDir::homePath();
+    m_userDir = QDir::fromNativeSeparators(m_userDir);
+    while (m_userDir.size() > 1 && m_userDir.endsWith(QLatin1Char('/'))
+           && !(m_userDir.size() == 3 && m_userDir[1] == QLatin1Char(':'))) {
+        m_userDir.chop(1);
+    }
     if (!QDir(m_userDir).exists())
         QDir().mkpath(m_userDir);
 

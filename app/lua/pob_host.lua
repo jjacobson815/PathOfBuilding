@@ -3715,6 +3715,7 @@ function pob_commitOptions(t)
     else
         self.buildPath = self.defaultBuildPath
     end
+    MakeDir(self.buildPath)
     if self.mode == "LIST" and self.modes and self.modes.LIST then
         pcall(function() self.modes.LIST:BuildList() end)
     end
@@ -4232,9 +4233,14 @@ function pob_saveDBFile(path)
     if not xmlText then
         return { ok = false, error = "SaveDB failed to compose XML" }
     end
-    local file = io.open(target, "w+")
+    local parentDir = target:match("^(.*)[/\\][^/\\]+$")
+    if parentDir and parentDir ~= "" then
+        MakeDir(parentDir)
+    end
+    local file, openErr = io.open(target, "w+")
     if not file then
-        return { ok = false, error = "could not open for writing: " .. tostring(target) }
+        local reason = openErr and (" (" .. tostring(openErr) .. ")") or ""
+        return { ok = false, error = "could not open for writing: " .. tostring(target) .. reason }
     end
     file:write(xmlText)
     file:close()
@@ -4507,15 +4513,32 @@ function pob_selftestSaveDBFile()
                             and contents:find("className=", 1, true) ~= nil
     local cleanAfterSave = (pob_getUnsaved().unsaved == false)
 
+    -- Verify saving into a not-yet-existing parent folder creates the folder
+    -- automatically and writes cleanly.
+    local nestedDir = (main.buildPath or "") .. "~~phase3-savegate-dir~~"
+    local nestedTarget = nestedDir .. "/~~phase3-savegate~~.xml"
+    RemoveDir(nestedDir)
+    local rNested = pob_saveDBFile(nestedTarget)
+    local nestedDirOk = false
+    if rNested and rNested.ok then
+        local nf = io.open(nestedTarget, "r")
+        if nf then
+            nestedDirOk = #(nf:read("*a") or "") > 0
+            nf:close()
+        end
+    end
+    RemoveDir(nestedDir)
+
     bm.dbFileName, bm.buildName, bm.dbFileSubPath = origDbFileName, origBuildName, origSubPath
 
     return {
-        ok = hasPlayerStat and hasBuildAttribs and cleanAfterSave and r.bytes > 0,
+        ok = hasPlayerStat and hasBuildAttribs and cleanAfterSave and nestedDirOk and r.bytes > 0,
         bytes = r.bytes,
         playerStatCount = r.playerStatCount,
         fullDPSSkillCount = r.fullDPSSkillCount,
         hasPlayerStat = hasPlayerStat,
         cleanAfterSave = cleanAfterSave,
+        nestedDirOk = nestedDirOk,
     }
 end
 
