@@ -1,6 +1,6 @@
 # Path of Building (Qt6 / QML Native Port)
 
-[![Release: v2.69.1-qt.1](https://img.shields.io/badge/Release-v2.69.1--qt.1-0969da)](https://github.com/jjacobson815/PathOfBuilding/releases/tag/v2.69.1-qt.1)
+[![Release: v2.69.1-qt.2](https://img.shields.io/badge/Release-v2.69.1--qt.2-0969da)](https://github.com/jjacobson815/PathOfBuilding/releases/tag/v2.69.1-qt.2)
 [![C++ / Qt6 / QML](https://img.shields.io/badge/Stack-C%2B%2B_%2F_Qt6_%2F_QML-41CD52?logo=qt&logoColor=white)](#architecture--engineering-highlights)
 [![LuaJIT GC64](https://img.shields.io/badge/Calc_Engine-LuaJIT_(GC64)-2C2D72)](#architecture--engineering-highlights)
 [![UI Tests: 321/321 QuickTest](https://img.shields.io/badge/Qt6%3A%3AQuickTest-321%2F321_Passing-2ea44f)](#architecture--engineering-highlights)
@@ -22,11 +22,11 @@ A native **C++ / Qt6 / QML** desktop port of [Path of Building Community](https:
 
 ---
 
-## Download (`v2.69.1-qt.1`)
+## Download (`v2.69.1-qt.2`)
 
 Head over to the [GitHub Releases](https://github.com/jjacobson815/PathOfBuilding/releases) page to download:
-* **Windows Installer:** `PathOfBuilding-Qt-Setup-2.69.1-qt.1.exe` (NSIS installer with Start Menu / Desktop shortcuts and `pob://` URI handler)
-* **Windows Portable ZIP:** `PathOfBuilding-Qt-Portable-2.69.1-qt.1.zip` (self-contained folder; extract and run `pob-qt.exe`)
+* **Windows Installer:** `PathOfBuilding-Qt-Setup-2.69.1-qt.2.exe` (NSIS installer with Start Menu / Desktop shortcuts and `pob://` URI handler)
+* **Windows Portable ZIP:** `PathOfBuilding-Qt-Portable-2.69.1-qt.2.zip` (self-contained folder; extract and run `pob-qt.exe`)
 
 > **Release Notes (v1):**
 > * **Unsigned binaries:** v1 installers and executables are not yet Authenticode-signed. Windows SmartScreen may show a warning on first launch (*More info -> Run anyway*).
