@@ -55,9 +55,19 @@ jobs:
         run: bash app/installer/build-portable.sh
       - name: Build the installer
         run: bash app/installer/build-installer.sh
-      # Fresh Windows user: old builds in Documents must show up after the first start,
+      - name: Install the published version first
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release download --repo ${{ github.repository }} --pattern 'PathOfBuilding-Qt-Setup-*.exe' --dir previous
+          $setup = Get-ChildItem previous/*.exe
+          "Installing $($setup.Name)"
+          $p = Start-Process $setup.FullName -ArgumentList '/S' -Wait -PassThru
+          if ($p.ExitCode -ne 0) { throw "installer exit code $($p.ExitCode)" }
+      # Upgrade over it. Old builds in Documents must show up after the first start,
       # from the installed copy, with no MSYS2 on PATH.
-      - name: Install silently and start with old builds in Documents
+      - name: Upgrade silently and start with old builds in Documents
         shell: pwsh
         run: |
           $ErrorActionPreference = 'Stop'
