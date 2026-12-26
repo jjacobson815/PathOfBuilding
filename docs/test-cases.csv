@@ -3,7 +3,7 @@ POB-01,1 Install and first start,Must,"Windows PC, online",Install the newest ve
 2. Run it. If Windows shows a blue warning, press More info, then Run anyway.
 3. Go through the installer and leave Launch Path of Building ticked at the end.","The installer finishes without an error and Path of Building opens. The blue warning is expected, because the installer is not signed. The version at the bottom right matches the version on the download page.",2026-12-26
 POB-02,1 Install and first start,Must,Windows PC,Old builds are still there,"1. Only if you used an earlier version that kept builds in Documents\Path of Building.
-2. Start Path of Building and press << Back.","Your old builds are in the Build Library. The originals are still in Documents. Known limit: nothing is copied if %LOCALAPPDATA%\Path of Building already held settings or builds, so a PC that ran an earlier test version can show an empty list.",2026-12-26
+2. Start Path of Building and press << Back.","Your old builds are in the Build Library. The originals are still in Documents. Known limit: nothing is copied if AppData\Local\Path of Building in your user folder already held settings or builds, so a PC that ran an earlier test version can show an empty list.",2026-12-26
 POB-03,1 Install and first start,Must,Windows PC,Starts on an empty build,1. Close Path of Building and start it from the Start menu.,"It opens within a few seconds on a new unnamed build: a Scion at level 1, the passive tree in the middle and stats on the left. No error window appears.",2026-12-26
 POB-04,1 Install and first start,Must,Windows PC,Open the example build,"1. Open 01-example-build-code.txt from the test files. Press Ctrl+A, then Ctrl+C.
 2. In Path of Building press Import on the left.
