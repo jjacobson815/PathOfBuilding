@@ -1,0 +1,40 @@
+name: Publish 2.69.1-qt.3
+# One-time job on its own branch. Publishes the files that were built and checked
+# in run 51996999301, and stops if they are not exactly those files.
+on:
+  push:
+    branches: [ 'publish/2.69.1-qt.3' ]
+
+permissions:
+  contents: write
+  actions: read
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      TAG: v2.69.1-qt.3
+      TARGET: a0615272af7fddd868c5225ac559caaa613ba834
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: release-files
+          path: files
+          run-id: 51996999301
+          github-token: ${{ github.token }}
+      - name: Check the files
+        run: |
+          cd files
+          sha256sum -c - <<'EOF'
+          6c42e1be4ed2874fd082293ba9d62102f998ac5dffbc75fc727b73af5394e973  PathOfBuilding-Qt-Portable-2.69.1-qt.3.zip
+          cf120ac0768b2905b7f996f4fdab6e1d1ce347ee20b78a5bb9c39e2a680cc918  PathOfBuilding-Qt-Setup-2.69.1-qt.3.exe
+          EOF
+      - name: Upload to a draft, then publish
+        run: |
+          gh release create "$TAG" --draft --target "$TARGET" --title "Path of Building (Qt6/QML Port) $TAG" --notes-file .github/release-notes/2.69.1-qt.3.md files/*.zip files/*.exe
+          test "$(gh release view "$TAG" --json assets --jq '.assets | length')" = 2
+          gh release edit "$TAG" --draft=false --latest
