@@ -80,6 +80,27 @@ jobs:
           if (Test-Path "$new\.pob-migration-in-progress") { throw 'the copy did not finish' }
           $version = (Get-ItemProperty 'HKLM:\Software\Microsoft\Windows\CurrentVersion\Uninstall\PathOfBuilding','HKLM:\Software\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall\PathOfBuilding' -ErrorAction SilentlyContinue).DisplayVersion
           "OK: installed version $version started and copied the old build"
+      # Shows exactly what is in the release files, so they can be reviewed from this log.
+      - name: List the files and compare the installed copy with the ZIP
+        run: |
+          python - <<'EOF'
+          import glob, hashlib, os, sys, zipfile
+          archive = zipfile.ZipFile(glob.glob("dist-installer/*.zip")[0])
+          zipped = {n.split("/", 1)[1]: hashlib.sha256(archive.read(n)).hexdigest() for n in archive.namelist()}
+          root = "C:/Program Files/Path of Building"
+          installed = {}
+          for folder, _, names in os.walk(root):
+              for name in names:
+                  path = os.path.join(folder, name)
+                  with open(path, "rb") as f:
+                      installed[os.path.relpath(path, root).replace(os.sep, "/")] = hashlib.sha256(f.read()).hexdigest()
+          installed.pop("uninstall.exe")
+          for name in sorted(zipped):
+              print("file", zipped[name], name)
+          different = sorted(n for n in zipped.keys() | installed.keys() if zipped.get(n) != installed.get(n))
+          print(len(zipped), "files in the ZIP,", len(installed), "installed, different:", different)
+          sys.exit(1 if different else 0)
+          EOF
       - name: Checksums
         run: cd dist-installer && sha256sum * | tee SHA256SUMS.txt
       - name: Keep the release files
