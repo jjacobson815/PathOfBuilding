@@ -45,6 +45,9 @@ if [ "$st_rc" -ne 0 ]; then
 fi
 require_checks "$BUILD/selftest.log" "pob-selftest"
 
+echo "=== USER DATA MIGRATION (temporary folders only) ==="
+"$BUILD"/pob-migration-test
+
 echo "=== CALC PARITY (five sample builds load and calculate) ==="
 rc=0
 "$BUILD"/pob-selftest "$SRC/src" "$SRC/runtime" "$SRC/tools/qt_calc_parity.lua" > "$BUILD/parity.log" 2>&1 || rc=$?

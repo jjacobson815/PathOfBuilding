@@ -79,7 +79,7 @@ jobs:
       - name: Configure & Build
         run: |
           cmake -S app -B build-win -G Ninja -DCMAKE_BUILD_TYPE=Release
-          ninja -C build-win pob-selftest pob-qt pob-ui-test
+          ninja -C build-win pob-selftest pob-qt pob-ui-test pob-migration-test
       - name: Run QML lint
         run: |
           # The lint script only warns when qmllint is missing, so require it first.
@@ -96,6 +96,8 @@ jobs:
           n=$(grep -c ' ok = true ' ../selftest.log || true)
           echo "pob-selftest: $n checks passed (minimum 56)"
           [ "$n" -ge 56 ] || exit 1
+      - name: Run pob-migration-test
+        run: QT_FORCE_STDERR_LOGGING=1 ./build-win/pob-migration-test.exe
       - name: Run pob-qt --headless
         run: |
           cd src

@@ -21,6 +21,7 @@
 set -euo pipefail
 
 MINGW="${MINGW:-/c/msys64/mingw64}"
+ENV_NAME="$(basename "$MINGW")"   # mingw64 or ucrt64: the mount ldd reports DLLs under
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 BUILD="${BUILD:-$ROOT/build-win}"
 DIST="${DIST:-$ROOT/dist}"
@@ -88,7 +89,7 @@ for pass in 1 2 3 4 5; do
     # ldd the exe AND every deployed DLL; collect deps still resolving to mingw,
     # translate the msys mount path to a real one, copy any missing basenames.
     { ldd "$DIST/pob-qt.exe"; find "$DIST" -iname '*.dll' -exec ldd {} \; ; } 2>/dev/null \
-        | grep -oiE '/mingw64/bin/[^ ]*\.dll' | sort -u | sed "s#^/mingw64/#$MINGW/#" \
+        | grep -oiE "/$ENV_NAME/bin/[^ ]*\.dll" | sort -u | sed "s#^/$ENV_NAME/#$MINGW/#" \
         | while read -r dll; do b="$(basename "$dll")"; [ -f "$DIST/$b" ] || cp "$dll" "$DIST/"; done
     n="$(ls "$DIST"/*.dll 2>/dev/null | wc -l)"
     [ "$n" = "$prev" ] && break
