@@ -7,6 +7,9 @@ Fixes # .
 -
 -
 
+### Manual test cases (`docs/test-cases.csv`):
+<!-- List the IDs you added or changed, or write "No change needed" and why. -->
+
 ### Link to a build that showcases this PR:
 
 ### Before screenshot:

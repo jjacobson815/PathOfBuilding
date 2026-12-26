@@ -1,0 +1,179 @@
+ID,Area,Priority,Where,Test,Steps,What you should see,Changed
+POB-01,1 Install and first start,Must,"Windows PC, online",Install the newest version,"1. Open github.com/jjacobson815/PathOfBuilding/releases/latest and download the Setup file (.exe).
+2. Run it. If Windows shows a blue warning, press More info, then Run anyway.
+3. Go through the installer and leave Launch Path of Building ticked at the end.","The installer finishes without an error and Path of Building opens. The blue warning is expected, because the installer is not signed. The version at the bottom right matches the version on the download page.",2026-12-26
+POB-02,1 Install and first start,Must,Windows PC,Old builds are still there,"1. Only if you used an earlier version that kept builds in Documents\Path of Building.
+2. Start Path of Building and press << Back.","Your old builds are in the Build Library. The originals are still in Documents. Known limit: nothing is copied if %LOCALAPPDATA%\Path of Building already held settings or builds, so a PC that ran an earlier test version can show an empty list.",2026-12-26
+POB-03,1 Install and first start,Must,Windows PC,Starts on an empty build,1. Close Path of Building and start it from the Start menu.,"It opens within a few seconds on a new unnamed build: a Scion at level 1, the passive tree in the middle and stats on the left. No error window appears.",2026-12-26
+POB-04,1 Install and first start,Must,Windows PC,Open the example build,"1. Open 01-example-build-code.txt from the test files. Press Ctrl+A, then Ctrl+C.
+2. In Path of Building press Import on the left.
+3. Click the box under ""Open a build from a link or code"", press Ctrl+A and then Ctrl+V.
+4. Press Open as New Build.","""Valid build code"" appears in green under the box. After you press the button, a level 99 Witch (Occultist) opens on the Tree tab with 122 of 123 points used. Total Life is 6,728 and Combined DPS is about 975,100.",2026-12-26
+POB-05,1 Install and first start,Extra,"Windows PC, online",Portable version,"1. Download the Portable .zip from the same page and unpack it into a new folder.
+2. Run pob-qt.exe in that folder.",It opens without installing. It uses the same builds and settings as the installed version.,2026-12-26
+POB-06,1 Install and first start,Extra,Windows PC,Uninstall and install again,"1. In Windows Settings, Apps, uninstall Path of Building.
+2. Install it again (POB-01) and press << Back.","The program and its Start menu entry go away. After installing again, your saved builds are still listed.",2026-12-26
+POB-07,2 Saving and the Build Library,Must,Windows PC,Save a new build,"1. Press << Back, then New Build. Choose Don't Save if it asks.
+2. Press Save As. Click the Build Name box, type Test One and press Save.
+3. Press << Back.","The orange star beside the name goes away after saving, and Test One is in the list. Known fault: you must click the name box first, because the cursor is not in it when the window opens.",2026-12-26
+POB-08,2 Saving and the Build Library,Must,Windows PC,Saved work comes back,"1. Open Test One. On the Tree tab, click any passive a few steps from the start.
+2. Press Ctrl+S, close Path of Building and start it again.
+3. Press << Back and double-click Test One.","The passives you took are still there, with the same points used and the same stats.",2026-12-26
+POB-09,2 Saving and the Build Library,Must,Windows PC,Warning before losing changes,"1. Open Test One and take one more passive.
+2. Close the window with the X.
+3. Press Cancel. Close the window again and press Don't Save.","Both times a window named Unsaved Changes offers Save, Don't Save and Cancel. Cancel keeps you in the build. Don't Save closes the program, and the extra passive is gone when you open the build again.",2026-12-26
+POB-10,2 Saving and the Build Library,Must,Windows PC,Delete a build,"1. Create two builds to throw away: Throwaway A and Throwaway B (POB-07).
+2. In the Build Library, click Throwaway B once and make sure it is the green row. Press Delete.","Only Throwaway B goes away. Known fault: there is no ""are you sure"" question and no way back. A second known fault makes this risky: right after saving a new build, the green row can be a different build from the one that Delete removes. Always click the build first.",2026-12-26
+POB-11,2 Saving and the Build Library,Should,Windows PC,Save under a second name,"1. Open Test One, press Save As, click the name box, type Test Two and save.
+2. Press << Back.",Both Test One and Test Two are listed.,2026-12-26
+POB-12,2 Saving and the Build Library,Should,Windows PC,Same name twice,"1. Open Test Two, press Save As, click the name box and type Test One.","It says ""A build with that name already exists in this folder."" and Save stays grey, so Test One is not overwritten.",2026-12-26
+POB-13,2 Saving and the Build Library,Should,Windows PC,Folders,"1. In the Build Library, type Test Folder in the New folder name box and press New Folder.
+2. Double-click Test Folder.","The folder appears in the list. Known fault: folders cannot be opened here, so a build saved into one cannot be reached from inside the program. Do not press Delete on a folder you need: it removes every build inside without asking.",2026-12-26
+POB-14,2 Saving and the Build Library,Should,"Windows PC, online",Open a shared link from the Build Library,"1. Copy a build link from pobb.in.
+2. Paste it into Paste build share URL in the Build Library and press Import URL.",The build from the link opens.,2026-12-26
+POB-15,2 Saving and the Build Library,Extra,Windows PC,Open a pob:// link,"1. On a pobb.in build page, press the button that opens it in Path of Building.","Windows asks to open Path of Building, and the build opens there.",2026-12-26
+POB-16,3 Passive tree,Must,Windows PC,Take and remove passives,"1. Press << Back, then New Build. Choose Don't Save if it asks.
+2. Rest the mouse on a passive a few steps from the start, then click it.
+3. Click it again.","The tooltip names the passive, what it does and what it would change. Clicking takes the whole path to it: the points used go up and the stats on the left change. Clicking again gives the points back.",2026-12-26
+POB-17,3 Passive tree,Must,Windows PC,Move and zoom,"1. Drag the tree with the left mouse button.
+2. Turn the mouse wheel both ways. Hold Shift and turn it again.","The tree follows the mouse without jumping. The wheel zooms, faster with Shift.",2026-12-26
+POB-18,3 Passive tree,Must,Windows PC,Search the tree,"1. Press Ctrl+F and type maximum life.
+2. Press Escape.","Matching passives get red circles, and circles at the edge point to matches outside the view. Escape clears the search and the circles.",2026-12-26
+POB-19,3 Passive tree,Must,Windows PC,Change class and ascendancy,"1. Press << Back, then New Build. Choose Don't Save if it asks.
+2. Take a few passives. Choose another class at the top.
+3. Press Continue. Then choose an ascendancy beside it.","A Class Change window offers Continue, Connect Path and Cancel. Continue switches the starting point and removes the old passives. The ascendancy then lights up and has its own point count of 8.",2026-12-26
+POB-20,3 Passive tree,Should,Windows PC,Level: Auto and Manual,"1. Press << Back, then New Build. Choose Don't Save if it asks.
+2. Take five or more passives and watch the level at the top.
+3. Type 90 in the level box.
+4. Press Manual to switch back to Auto.",On Auto the level rises with the points you use. Typing a level switches to Manual and keeps your number. Auto works the level out again.,2026-12-26
+POB-21,3 Passive tree,Should,Windows PC,Undo on the tree,1. Take a passive and press Ctrl+Z.,"Known fault: nothing happens. The Tree tab has no undo yet, although Items, Skills, Config and Notes do.",2026-12-26
+POB-22,3 Passive tree,Should,Windows PC,Reset the tree,"1. Work on a copy: open the example build again with POB-04 so your own builds are not touched.
+2. Press Reset Tree/Tattoos at the bottom and then Reset Tree.",A window warns that this cannot be undone. After Reset Tree all passives are gone. Cancel would have changed nothing.,2026-12-26
+POB-23,3 Passive tree,Should,Windows PC,Convert an old tree,"1. Work on a copy: open the example build again with POB-04 so your own builds are not touched.
+2. On the Tree tab, press Convert to 3.30 above the bottom row.","Before: a line says this is an older tree version. After: a window says the tree has been converted and that some passives may be gone. The example goes from 122 to 84 points, and the old tree stays in the list at the bottom left.",2026-12-26
+POB-24,3 Passive tree,Should,Windows PC,Compare two trees,"1. Do POB-23 first.
+2. Tick Compare: at the bottom and choose the 3.13 tree beside it.","A second list appears. Passives that differ between the two trees are coloured, and the tooltips show the difference.",2026-12-26
+POB-25,3 Passive tree,Should,Windows PC,Manage several trees,"1. Press Ctrl+M on the Tree tab.
+2. Press New, name the tree Second and press Done.
+3. Switch between the trees in the list at the bottom left. Press Ctrl+M again and delete Second.","Each tree keeps its own passives, and the stats change with the tree you choose. Delete removes only the tree you selected.",2026-12-26
+POB-26,3 Passive tree,Should,Windows PC,Node power colours,"1. Have the example build open (see POB-04).
+2. Tick Show Node Power: at the bottom.
+3. Choose one stat, such as Life, in the list beside it. Press Show Power Report.","Passives get stronger colours the more they help that stat. The report lists the best ones. With ""Offence/Defence"" chosen, the report only asks you to choose one stat, which is expected.",2026-12-26
+POB-27,3 Passive tree,Should,Windows PC,Mastery,"1. Have the example build open (see POB-04).
+2. Click a mastery (the large emblem in a wheel) beside a notable passive you already have.
+3. Move the mouse over a few effects, choose one and confirm.",A window named Select Mastery Effect lists the effects. The chosen effect counts in the stats. Afterwards the main window reacts to clicks as normal.,2026-12-26
+POB-28,3 Passive tree,Should,Windows PC,Tattoo,"1. Have the example build open (see POB-04).
+2. Right-click a small passive you have taken.
+3. Choose a tattoo in the list and press Add. Right-click it again and press Reset Node.",A window named Replace Modifier of Node opens with the tattoo count out of 50. The passive changes to the tattoo and back again.,2026-12-26
+POB-29,3 Passive tree,Extra,Windows PC,Timeless jewel search,"1. Have the example build open (see POB-04).
+2. Press Find Timeless Jewel.
+3. Choose a jewel type, a socket and a stat, then search.
+4. Close the window and click a tab on the left.",Results are listed and the window closes cleanly. The main window reacts to clicks afterwards.,2026-12-26
+POB-30,3 Passive tree,Extra,Windows PC,Copy a tree by link,"1. Have the example build open (see POB-04).
+2. Press Ctrl+M, then Export Tree, and copy the link.
+3. Press << Back, then New Build. Choose Don't Save if it asks.
+4. Press Ctrl+M, then Import Tree, paste the link and confirm.",The new build gets the same class and passives as the example.,2026-12-26
+POB-31,4 Skills,Must,Windows PC,Add a skill and see damage,"1. Press << Back, then New Build. Choose Don't Save if it asks.
+2. Open Skills and press New.
+3. Type vortex in the first empty gem row and choose Vortex.
+4. In the next row, add Hypothermia Support.","Vortex is at the top of the list as you type. Hit DPS and DoT DPS appear on the left, and go up when the support is added.",2026-12-26
+POB-32,4 Skills,Must,Windows PC,"Change level, quality and on or off","1. Do POB-31 first.
+2. Change the Level of Vortex from 20 to 10, then the Quality to 20.
+3. Untick Enabled on the support gem and tick it again.","The damage on the left changes every time. Turning the support off lowers it, and turning it on brings it back.",2026-12-26
+POB-33,4 Skills,Should,Windows PC,Choose the main skill,"1. Have the example build open (see POB-04).
+2. Choose another skill under Main Skill on the left.",All the damage stats switch to the chosen skill.,2026-12-26
+POB-34,4 Skills,Should,Windows PC,"Copy, undo and delete a group","1. Work on a copy: open the example build again with POB-04 so your own builds are not touched.
+2. On Skills, click a group in the list. Press Ctrl+C, then Ctrl+V.
+3. Press Ctrl+Z, then Ctrl+Y.
+4. Press Delete.",A second copy of the group appears. Undo removes it and redo brings it back. Delete removes only the selected group.,2026-12-26
+POB-35,4 Skills,Should,Windows PC,Several skills counted together,"1. Have the example build open (see POB-04).
+2. On Skills, tick Include in Full DPS on two damage groups.",Full DPS appears on the left and covers both groups.,2026-12-26
+POB-36,4 Skills,Should,Windows PC,Sort gems by damage,"1. Have the example build open (see POB-04).
+2. On Skills, open a gem list in an empty row of the Vortex group with Sort gems by DPS ticked.",Gems that raise the damage most come first. The list appears within a few seconds and the program stays usable.,2026-12-26
+POB-37,5 Items,Must,Windows PC,Paste an item from the game,"1. Press << Back, then New Build. Choose Don't Save if it asks.
+2. Open 02-test-ring.txt, press Ctrl+A and Ctrl+C.
+3. Open Items in Path of Building and press Ctrl+V.
+4. Press Add to build.","Test Knuckle, Iron Ring is shown on the right. After Add to build it is in Ring 1. Total Life goes up by 50 and Fire Resistance by 30.",2026-12-26
+POB-38,5 Items,Must,Windows PC,Undo and redo an item,"1. Do POB-37 first.
+2. Press Ctrl+Z, then Ctrl+Y.",The ring goes away and the stats go back. Ctrl+Y brings both back.,2026-12-26
+POB-39,5 Items,Must,Windows PC,Add a unique item,"1. Press << Back, then New Build. Choose Don't Save if it asks.
+2. On Items, type tabula in the Search box under Import from: Uniques.
+3. Double-click Tabula Rasa and press Add to build.","Only Tabula Rasa is listed, with a picture-style tooltip when you rest the mouse on it. It ends up in Body Armour.",2026-12-26
+POB-40,5 Items,Should,Windows PC,Craft an item,"1. On Items, press Craft item....
+2. Choose Rare and a base, and create it.
+3. Choose a prefix and a suffix, move their sliders and press Add to build.",The item text follows your choices and slider positions. The finished item is under All items.,2026-12-26
+POB-41,5 Items,Should,Windows PC,Change an item,"1. Have the example build open (see POB-04).
+2. On Items, double-click the amulet.
+3. Try Anoint..., Corrupt... and Add modifier....
+4. Press Save.","Each button opens its own window, and the choice is written on the item. Saving updates the stats. ""Buy similar"" is grey on purpose, because it is not built yet.",2026-12-26
+POB-42,5 Items,Should,Windows PC,Delete an item you are wearing,"1. Work on a copy: open the example build again with POB-04 so your own builds are not touched.
+2. On Items, click Hate Band under All items and press Delete.
+3. Press Cancel.",It says which slot the ring is in and asks if you are sure. Cancel keeps it.,2026-12-26
+POB-43,5 Items,Should,Windows PC,Flasks on and off,"1. Have the example build open (see POB-04).
+2. On Items, untick the first flask and tick it again.",Stats that depend on the flask change and come back.,2026-12-26
+POB-44,5 Items,Should,Windows PC,Weapon sets,"1. Have the example build open (see POB-04).
+2. On Items, press II beside Weapon Set, then I.",The weapon slots change to the second set (empty in the example) and back. The stats follow.,2026-12-26
+POB-45,5 Items,Should,Windows PC,Drag an item to a slot,"1. Do POB-37 first.
+2. Drag Test Knuckle from All items onto Ring 2.",The ring is put into Ring 2 and the stats change. The window stays usable after you let go.,2026-12-26
+POB-46,5 Items,Should,Windows PC,Item sets,"1. Have the example build open (see POB-04).
+2. On Items, press Manage... beside Item set. Make a new set and press Done.
+3. Choose the new set, then the first one again.
+4. Open Manage... again and drag one set above the other. Close it and click a tab.","The new set starts with empty slots, and the first set still has all its items. The main window reacts to clicks after dragging.",2026-12-26
+POB-47,5 Items,Extra,Windows PC,Shared items,"1. Drag an item into Shared items on the Items tab.
+2. Save, open another build and look at Shared items.",The item is there in the other build too.,2026-12-26
+POB-48,"6 Calcs, Config and Notes",Must,Windows PC,See where a number comes from,"1. Have the example build open (see POB-04).
+2. Open Calcs and rest the mouse on Total under Life.
+3. Click it, then press Escape.","A window lists what the number is made of. Clicking keeps it open, and Escape closes it.",2026-12-26
+POB-49,"6 Calcs, Config and Notes",Should,Windows PC,Search in Calcs,"1. Have the example build open (see POB-04).
+2. On Calcs, press Ctrl+F and type resist.
+3. Press Clear.",The number of matches is shown beside the box and matching rows are marked. Clear removes the marks.,2026-12-26
+POB-50,"6 Calcs, Config and Notes",Must,Windows PC,Change a setting in Config,"1. Do POB-31 first.
+2. Open Config, type power in the search box and tick Do you use Power Charges?
+3. Click an empty part of the page and press Ctrl+Z.","With the tick, critical strike chance and Hit DPS go up on the left. Ctrl+Z removes the tick and the old numbers return.",2026-12-26
+POB-51,"6 Calcs, Config and Notes",Should,Windows PC,Write your own modifier,"1. Press << Back, then New Build. Choose Don't Save if it asks.
+2. On Config, type +100 to maximum Life in the box under Custom Modifiers.
+3. Untick the box beside the group name and tick it again.","Total Life goes up by 100, drops back without the tick, and goes up again with it.",2026-12-26
+POB-52,"6 Calcs, Config and Notes",Should,Windows PC,Notes are saved,"1. Open Test One. On Notes, type a few words, press FIRE and type more.
+2. Press Ctrl+S, press << Back and open Test One again.",The preview on the right shows the second part in the fire colour. The text is still there after opening the build again.,2026-12-26
+POB-53,"6 Calcs, Config and Notes",Extra,Windows PC,Enemy boss setting,"1. Have the example build open (see POB-04).
+2. On Config, find Is the enemy a Boss? and change it.",The damage numbers on the left change with the choice.,2026-12-26
+POB-54,"7 Import, sharing and party",Must,Windows PC,Share a build with a code,"1. Open Test One, make sure it is saved, and press Import on the left.
+2. Press Generate Code, then Copy.
+3. Click the box under ""Open a build from a link or code"", press Ctrl+A and Ctrl+V, and press Open as New Build.","""Build code copied to clipboard"" appears. The code opens as a new, unsaved build with the same class, passives and stats. The saved Test One is unchanged. Known fault: if the open build had unsaved changes, they are lost without a question.",2026-12-26
+POB-55,"7 Import, sharing and party",Should,Windows PC,A cut-off or wrong code,"1. Save your work first, because this test can freeze the program.
+2. On Import, paste only the first half of the code from 01-example-build-code.txt into the box under ""Open a build from a link or code"".","It should say ""Not a recognized build code or supported build link."" and keep working. Known fault: the program freezes for good and has to be closed from Task Manager. Typing a code or link by hand can do the same, so always paste the whole text.",2026-12-26
+POB-56,"7 Import, sharing and party",Should,Windows PC,Replace the open build,"1. Work on a copy: open the example build again with POB-04 so your own builds are not touched.
+2. Paste the example code again (Ctrl+A, then Ctrl+V). Choose Replace current build in the list below the box and press the button beside it.
+3. Press Cancel in the question.",It asks before replacing. Cancel keeps the open build.,2026-12-26
+POB-57,"7 Import, sharing and party",Must,"Windows PC, online",Import your own character,"1. On Import, press Authorize with Path of Exile and approve it in the browser.
+2. Press Fetch Characters if the list is empty. Choose a league and a character.
+3. Leave New build chosen and press Import as New Build.","Your character opens as a new build with the right class, level, passives, items and gems. Do not write your account name in Notes.",2026-12-26
+POB-58,"7 Import, sharing and party",Should,"Windows PC, online",Import with an account name,"1. On Import, press Enter Account Name and type your account name.
+2. Press Fetch Characters, choose a character and import it as a new build.",The same result as POB-57. A private profile gives a clear message instead of an empty list.,2026-12-26
+POB-59,"7 Import, sharing and party",Extra,"Windows PC, online",Upload to pobb.in,"1. OPTIONAL, CAN'T BE UNDONE: anyone with the link can see the build. Use the example build.
+2. On Import, leave pobb.in chosen and press Share Link.
+3. Open the link in your browser.",You get a pobb.in link and the page shows the example build.,2026-12-26
+POB-60,"7 Import, sharing and party",Extra,Windows PC,Party member effects,"1. Have the example build open (see POB-04).
+2. On Import, tick Export Support (Party buffs), press Generate Code and Copy.
+3. Press << Back, then New Build. Choose Don't Save if it asks.
+4. Open Party, paste the code and press Import.","Auras and curses from the example are listed on the Party tab, and some stats on the left change. Disable Party Effects turns them off.",2026-12-26
+POB-61,"8 Options, help and the window",Should,Windows PC,Options are saved,"1. Open the example build and press Options at the bottom left.
+2. Untick Show thousands separators and press Save.
+3. Close Path of Building, start it again and open Options.
+4. Tick it again and save.","Total Life changes from 6,728 to 6728, and the option is still unticked after the restart.",2026-12-26
+POB-62,"8 Options, help and the window",Should,Windows PC,Cancel in Options,"1. Press Options, change Node Power colours and press Cancel.
+2. Open Options again.",The old choice is back.,2026-12-26
+POB-63,"8 Options, help and the window",Extra,Windows PC,Build name in the window title,1. Open Test One and look at the title of the window.,"Known fault: it only says Path of Building, although Show build name in window title is ticked in Options.",2026-12-26
+POB-64,"8 Options, help and the window",Must,"Windows PC, online",Check for Update,1. Press Check for Update at the bottom.,It says Up to date when you have the newest version. No error appears.,2026-12-26
+POB-65,"8 Options, help and the window",Should,Windows PC,Help and version history,"1. Press F1 on the Items tab.
+2. Press Version history in the same window.","The help opens at the part about the current tab. Known fault: the text of both pages is drawn twice, one over the other, and is hard to read.",2026-12-26
+POB-66,"8 Options, help and the window",Should,Windows PC,Loadouts,"1. Have the example build open (see POB-04).
+2. Open the last list at the top right and choose Manage.
+3. Press Copy, name the copy and press Done. Switch between the two loadouts.","The copy is listed and selectable. Switching changes tree, items, skills and config together.",2026-12-26
+POB-67,"8 Options, help and the window",Should,Windows PC,Resize the window,"1. Make the window small, then full screen.
+2. Press << at the top left, then >>.",Everything stays reachable and nothing overlaps. << hides the left side and >> brings it back. Known fault: long build names at the top are cut short even when there is room.,2026-12-26
+POB-68,"8 Options, help and the window",Extra,Windows PC,Keyboard shortcuts,"1. Have the example build open (see POB-04).
+2. Press Ctrl+1 to Ctrl+8 in turn, then Ctrl+I.
+3. Press Ctrl+W.","The tabs open in the order Tree, Skills, Items, Calcs, Config, Notes, Import, Party. Ctrl+I opens Import. Ctrl+W goes back to the Build Library.",2026-12-26
+POB-69,"8 Options, help and the window",Extra,Windows PC,Leave it running,"1. Have the example build open (see POB-04).
+2. Work in it for 30 minutes, or leave it open while you do something else. Then change a few passives and items.","It does not freeze or close, and changes still show at once.",2026-12-26

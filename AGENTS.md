@@ -16,6 +16,14 @@
   ```
 - **Linux / Cloud:** Run `tools/linux-selftest.sh` from repo root (`SKIP_DEPS=1` after first run). Exit `0` on `pob-selftest` and `pob-qt --headless` is the gate verdict.
 
+## Manual Test Cases
+- `docs/test-cases.csv` holds the test cases the owner runs by hand. The owner's Google Sheet is filled from it, so it is part of every change.
+- A change that adds, alters or removes something a user can see or do (`app/qml/`, `app/lua/`, `app/src/`, `src/`) updates that file **in the same pull request** and sets `Changed` to that day (`YYYY-MM-DD`). A fix for a fault marked "Known fault" also removes that remark.
+- If no case needs a change, the pull request says so in one line.
+- Never reuse or renumber an ID. New cases get the next free number; put the row in the area it belongs to.
+- One thing per case, in plain words, with exact button names and what the user should see.
+- After the merge, an agent with Google Drive access copies the changed rows into the sheet by ID. The columns Result, Tested on and Notes belong to the owner and are never overwritten.
+
 ## Progressive Context Protocol
 1. Read `port-plan/STATUS.md` first (active phase, hard invariants, done log).
 2. Read the named handoff (e.g., `port-plan/handoff/HANDOFF-phase6.md`), then ONLY the single active `port-plan/phases/PHASE-N-*.md`.
