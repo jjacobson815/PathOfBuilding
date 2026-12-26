@@ -46,7 +46,7 @@ jobs:
           {
             "import": ["./cspell.json"],
             "ignorePaths": ["app/**", "port-plan/**", "docs/superpowers/**", "docs/ui-specs/**", "docker/**", "HANDOFF-*.md", "tools/linux-selftest.sh"],
-            "words": ["Authenticode", "DCMAKE", "jjacobson", "selftest", "selftests"]
+            "words": ["Authenticode", "DCMAKE", "jjacobson", "LOCALAPPDATA", "selftest", "selftests"]
           }
           EOF
 
