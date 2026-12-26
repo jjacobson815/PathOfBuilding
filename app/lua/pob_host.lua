@@ -307,8 +307,13 @@ function pob_selftestInflate()
     local original = "some test string 12345 !@#$%^&*()"
     local compressed = Deflate(original)
     local roundtrip = Inflate(compressed)
+    -- Input that ends early must fail instead of looping forever.
+    local truncatedRefused = Inflate(compressed:sub(1, 1)) == nil
+        and Inflate(compressed:sub(1, #compressed - 6)) == nil
+        and Inflate("") == nil
     return {
-        ok = (roundtrip == original),
+        ok = (roundtrip == original) and truncatedRefused,
+        truncatedRefused = truncatedRefused,
         original = original,
         roundtrip = roundtrip,
         compressedLen = compressed and #compressed or 0,
@@ -523,8 +528,28 @@ function pob_createFolder(name)
     return true
 end
 
+-- Folders can't be opened on the Build Library page, so a folder that still
+-- holds something is never deleted: the user could not see what would be lost.
+-- Same rule as the Save As dialog (pob_shell.lua).
+function pob_folderHasContents(name)
+    if not main or not name or name == "" then return false end
+    local path = main.buildPath .. name .. "/*"
+    for _, findDirs in ipairs({ false, true }) do
+        local handle = NewFileSearch(path, findDirs)
+        if handle then
+            if handle.Close then handle:Close() end
+            return true
+        end
+    end
+    return false
+end
+
 function pob_deleteFolder(name)
     if not main or not name or name == "" then return false end
+    if pob_folderHasContents(name) then
+        pob.log("deleteFolder refused: folder is not empty: " .. name)
+        return false
+    end
     local res, msg = RemoveDir(main.buildPath .. name)
     if not res then
         pob.log("deleteFolder failed: " .. tostring(msg))

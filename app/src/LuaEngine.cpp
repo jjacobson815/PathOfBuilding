@@ -437,7 +437,9 @@ static int zlib_inflate(const char* src, size_t srcLen, std::string& out) {
         strm.next_out = reinterpret_cast<Bytef*>(buf);
         strm.avail_out = sizeof(buf);
         ret = inflate(&strm, Z_NO_FLUSH);
-        if (ret != Z_OK && ret != Z_STREAM_END && ret != Z_BUF_ERROR) {
+        // The output buffer is empty on every pass, so Z_BUF_ERROR can only mean
+        // the input ended early (a cut-off build code). Retrying would loop forever.
+        if (ret != Z_OK && ret != Z_STREAM_END) {
             inflateEnd(&strm);
             return -1;
         }

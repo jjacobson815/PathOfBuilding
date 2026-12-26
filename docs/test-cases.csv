@@ -23,12 +23,14 @@ POB-09,2 Saving and the Build Library,Must,Windows PC,Warning before losing chan
 2. Close the window with the X.
 3. Press Cancel. Close the window again and press Don't Save.","Both times a window named Unsaved Changes offers Save, Don't Save and Cancel. Cancel keeps you in the build. Don't Save closes the program, and the extra passive is gone when you open the build again.",2026-12-26
 POB-10,2 Saving and the Build Library,Must,Windows PC,Delete a build,"1. Create two builds to throw away: Throwaway A and Throwaway B (POB-07).
-2. In the Build Library, click Throwaway B once and make sure it is the green row. Press Delete.","Only Throwaway B goes away. Known fault: there is no ""are you sure"" question and no way back. A second known fault makes this risky: right after saving a new build, the green row can be a different build from the one that Delete removes. Always click the build first.",2026-12-26
+2. In the Build Library, click Throwaway B once and press Delete.
+3. Press Cancel. Press Delete again and then Delete in the question.","A window named Delete Build asks about Throwaway B by name. Cancel keeps it. After you confirm, only Throwaway B goes away. Nothing is highlighted when you come back to the list, so Delete stays grey until you click a build.",2026-12-26
 POB-11,2 Saving and the Build Library,Should,Windows PC,Save under a second name,"1. Open Test One, press Save As, click the name box, type Test Two and save.
 2. Press << Back.",Both Test One and Test Two are listed.,2026-12-26
 POB-12,2 Saving and the Build Library,Should,Windows PC,Same name twice,"1. Open Test Two, press Save As, click the name box and type Test One.","It says ""A build with that name already exists in this folder."" and Save stays grey, so Test One is not overwritten.",2026-12-26
 POB-13,2 Saving and the Build Library,Should,Windows PC,Folders,"1. In the Build Library, type Test Folder in the New folder name box and press New Folder.
-2. Double-click Test Folder.","The folder appears in the list. Known fault: folders cannot be opened here, so a build saved into one cannot be reached from inside the program. Do not press Delete on a folder you need: it removes every build inside without asking.",2026-12-26
+2. Double-click Test Folder.
+3. Click Test Folder once and press Delete, then confirm.","The folder appears in the list. Delete asks first and then removes the empty folder. A folder that still holds builds is refused with ""is not empty"". Known fault: folders cannot be opened here, so a build saved into one cannot be reached from inside the program.",2026-12-26
 POB-14,2 Saving and the Build Library,Should,"Windows PC, online",Open a shared link from the Build Library,"1. Copy a build link from pobb.in.
 2. Paste it into Paste build share URL in the Build Library and press Import URL.",The build from the link opens.,2026-12-26
 POB-15,2 Saving and the Build Library,Extra,Windows PC,Open a pob:// link,"1. On a pobb.in build page, press the button that opens it in Path of Building.","Windows asks to open Path of Building, and the build opens there.",2026-12-26
@@ -139,9 +141,14 @@ POB-53,"6 Calcs, Config and Notes",Extra,Windows PC,Enemy boss setting,"1. Have 
 2. On Config, find Is the enemy a Boss? and change it.",The damage numbers on the left change with the choice.,2026-12-26
 POB-54,"7 Import, sharing and party",Must,Windows PC,Share a build with a code,"1. Open Test One, make sure it is saved, and press Import on the left.
 2. Press Generate Code, then Copy.
-3. Click the box under ""Open a build from a link or code"", press Ctrl+A and Ctrl+V, and press Open as New Build.","""Build code copied to clipboard"" appears. The code opens as a new, unsaved build with the same class, passives and stats. The saved Test One is unchanged. Known fault: if the open build had unsaved changes, they are lost without a question.",2026-12-26
-POB-55,"7 Import, sharing and party",Should,Windows PC,A cut-off or wrong code,"1. Save your work first, because this test can freeze the program.
-2. On Import, paste only the first half of the code from 01-example-build-code.txt into the box under ""Open a build from a link or code"".","It should say ""Not a recognized build code or supported build link."" and keep working. Known fault: the program freezes for good and has to be closed from Task Manager. Typing a code or link by hand can do the same, so always paste the whole text.",2026-12-26
+3. Click the box under ""Open a build from a link or code"", press Ctrl+A and Ctrl+V, and press Open as New Build.","""Build code copied to clipboard"" appears. The code opens as a new, unsaved build with the same class, passives and stats. The saved Test One is unchanged.",2026-12-26
+POB-70,"7 Import, sharing and party",Must,Windows PC,Warning before a new build replaces your work,"1. Open Test One (POB-07) and take one more passive, but do not save.
+2. On Import, paste the code from 01-example-build-code.txt (Ctrl+A, then Ctrl+V) and press Open as New Build.
+3. Press Cancel. Press Open as New Build again and press Save.
+4. Go back to the Build Library and open Test One.","A window named Unsaved Changes offers Save, Don't Save and Cancel. Cancel keeps Test One open. Save keeps the extra passive in Test One and then opens the example. For a build you never saved, the window offers Open Without Saving and Cancel instead.",2026-12-26
+POB-55,"7 Import, sharing and party",Should,Windows PC,A cut-off or wrong code,"1. On Import, paste only the first half of the code from 01-example-build-code.txt into the box under ""Open a build from a link or code"".
+2. Press Ctrl+A and type hello instead.
+3. Open another tab.","Both times it says ""Not a recognized build code or supported build link."" and Open as New Build stays grey. The program keeps working.",2026-12-26
 POB-56,"7 Import, sharing and party",Should,Windows PC,Replace the open build,"1. Work on a copy: open the example build again with POB-04 so your own builds are not touched.
 2. Paste the example code again (Ctrl+A, then Ctrl+V). Choose Replace current build in the list below the box and press the button beside it.
 3. Press Cancel in the question.",It asks before replacing. Cancel keeps the open build.,2026-12-26

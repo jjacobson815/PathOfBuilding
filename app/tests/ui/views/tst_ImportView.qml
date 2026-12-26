@@ -148,6 +148,45 @@ Item {
             tryCompare(drop, "open", false)
         }
 
+        // Opening a code as a new build must not drop unsaved changes silently.
+        function test_open_new_build_asks_about_unsaved_changes() {
+            var openBtn = Oracle.findRequired(tc, uiTest, view, "pob.import.open_btn")
+            var popup = Oracle.findRequired(tc, uiTest, view, "pob.import.confirm_popup")
+            var yes = Oracle.findRequired(tc, uiTest, popup.contentItem, "pob.confirm.btn_confirm")
+            var extra = Oracle.findRequired(tc, uiTest, popup.contentItem, "pob.confirm.btn_extra")
+            var no = Oracle.findRequired(tc, uiTest, popup.contentItem, "pob.confirm.btn_cancel")
+            var nameBefore = luaEngine.getShellState().buildName
+
+            var code = luaEngine.invoke("pob_importGenerateCode").share.code
+            var openEdit = Oracle.findRequired(tc, uiTest, view, "pob.import.open_edit")
+            var openInput = Oracle.findRequired(tc, uiTest, openEdit, "pob.edit.input")
+            mouseClick(openEdit)
+            openInput.text = code
+            openEdit.edited(code)
+            luaEngine.invoke("pob_importSetOpenMode", ["new"])
+            verify(uiTest.mockLuaGlobal("pob_getUnsaved", "function() return { unsaved = true, flags = {} } end"))
+            view.refresh()
+            tryCompare(openBtn, "controlEnabled", true)
+
+            // Never saved: there is no file to save to, so only continue or cancel.
+            mouseClick(openBtn)
+            tryCompare(popup, "opened", true)
+            compare(popup.confirmLabel, "Open Without Saving")
+            compare(extra.visible, false)
+            mouseClick(no)
+            tryCompare(popup, "visible", false)
+            compare(luaEngine.getShellState().buildName, nameBefore)
+
+            mouseClick(openBtn)
+            tryCompare(popup, "opened", true)
+            mouseClick(yes)
+            tryCompare(popup, "visible", false)
+            tryVerify(function() { return luaEngine.getShellState().buildName === "Imported build" })
+
+            uiTest.restoreLuaMocks()
+            Oracle.assertZeroWarnings(tc, uiTest, "ImportView unsaved")
+        }
+
         function test_all_ac() {
             var realmDrop = Oracle.findRequired(tc, uiTest, view, "pob.import.realm_drop")
             var authOAuth = Oracle.findRequired(tc, uiTest, view, "pob.import.auth_oauth")

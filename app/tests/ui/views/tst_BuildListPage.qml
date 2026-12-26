@@ -33,6 +33,69 @@ Item {
             uiTest.resetEngineForTest()
         }
 
+        function rowOf(name) {
+            var view = Oracle.findRequired(tc, uiTest, page, "pob.buildlist.view")
+            for (var i = 0; i < view.count; i++) {
+                var row = view.itemAtIndex(i)
+                if (row && row.entryName === name) return i
+            }
+            return -1
+        }
+
+        // Delete must ask first, act on the highlighted row only, and leave
+        // folders that still hold something alone.
+        function test_delete_asks_and_matches_highlight() {
+            var first = "!pob ui test a"
+            var target = "!pob ui test b"
+            var view = Oracle.findRequired(tc, uiTest, page, "pob.buildlist.view")
+            var btnDel = Oracle.findRequired(tc, uiTest, page, "pob.buildlist.btn_del")
+            var prompt = Oracle.findRequired(tc, uiTest, page, "pob.buildlist.delete_prompt")
+            var refused = Oracle.findRequired(tc, uiTest, page, "pob.buildlist.delete_refused")
+            var yes = Oracle.findRequired(tc, uiTest, prompt.contentItem, "pob.confirm.btn_confirm")
+            var no = Oracle.findRequired(tc, uiTest, prompt.contentItem, "pob.confirm.btn_cancel")
+
+            luaEngine.setMode("LIST")
+            tryCompare(luaEngine, "currentMode", "LIST")
+            verify(luaEngine.createFolder(target))
+            tryVerify(function() { return rowOf(target) >= 0 })
+            mouseClick(view.itemAtIndex(rowOf(target)))
+            compare(page.listSelectedName, target)
+
+            // A new entry above the selected one must not split highlight and target.
+            verify(luaEngine.createFolder(first))
+            tryVerify(function() { return rowOf(first) >= 0 })
+            compare(page.listSelectedName, view.currentItem ? view.currentItem.entryName : "")
+
+            // Cancel keeps it, Delete removes only the highlighted one.
+            mouseClick(view.itemAtIndex(rowOf(target)))
+            mouseClick(btnDel)
+            tryCompare(prompt, "opened", true)
+            verify(prompt.message.indexOf(target) >= 0)
+            mouseClick(no)
+            tryCompare(prompt, "visible", false)
+            verify(rowOf(target) >= 0)
+            mouseClick(btnDel)
+            tryCompare(prompt, "opened", true)
+            mouseClick(yes)
+            tryCompare(prompt, "visible", false)
+            tryVerify(function() { return rowOf(target) < 0 })
+            verify(rowOf(first) >= 0)
+
+            // A folder with something inside is refused, on the page and in the engine.
+            verify(luaEngine.createFolder(first + "/inside"))
+            mouseClick(view.itemAtIndex(rowOf(first)))
+            mouseClick(btnDel)
+            tryCompare(refused, "opened", true)
+            compare(prompt.visible, false)
+            refused.close()
+            tryCompare(refused, "visible", false)
+            compare(luaEngine.deleteFolder(first), false)
+
+            verify(luaEngine.deleteFolder(first + "/inside"))
+            verify(luaEngine.deleteFolder(first))
+            Oracle.assertZeroWarnings(tc, uiTest, "BuildListPage delete")
+        }
+
         function test_all_ac() {
             Oracle.findRequired(tc, uiTest, page, "pob.buildlist.root")
             var btnNew = Oracle.findRequired(tc, uiTest, page, "pob.buildlist.btn_new")

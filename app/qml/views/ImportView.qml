@@ -29,6 +29,8 @@ Item {
 
     // Pending confirmation context: "character" | "openBuild" | ""
     property string _confirmKind: ""
+    // The pending question is about unsaved changes, and the build can be saved.
+    property bool _confirmSavesFirst: false
 
     function arr(v) {
         return QmlBridge.toArray(v)
@@ -116,6 +118,22 @@ Item {
         _syncing = false
     }
 
+    // Unsaved changes: Save / Don't Save / Cancel when the build has a file,
+    // otherwise continue without saving / Cancel. Any other question keeps its label.
+    function _openConfirm(res, label, unsavedLabel) {
+        root._confirmSavesFirst = !!res.unsaved && !!res.canSave
+        confirmPopup.confirmLabel = root._confirmSavesFirst ? "Save" : (res.unsaved ? unsavedLabel : label)
+        confirmPopup.extraLabel = root._confirmSavesFirst ? "Don't Save" : ""
+        confirmPopup.open()
+    }
+
+    function _continueConfirmed() {
+        const kind = root._confirmKind
+        root._confirmKind = ""
+        if (kind === "character") root._triggerCharacterImport(true)
+        else if (kind === "openBuild") root._triggerOpenBuild(true)
+    }
+
     function _triggerCharacterImport(confirmed) {
         const res = luaEngine.invoke("pob_importExecuteCharacter", [confirmed === true])
         if (!res) return
@@ -123,8 +141,7 @@ Item {
             root._confirmKind = "character"
             confirmPopup.title = res.confirmTitle || "Overwrite Current Build?"
             confirmPopup.message = res.confirmMessage || "This will overwrite your current build."
-            confirmPopup.confirmLabel = "Overwrite & Import"
-            confirmPopup.open()
+            _openConfirm(res, "Overwrite & Import", "Import Without Saving")
         } else if (res.ok) {
             _applyState(res)
         }
@@ -137,8 +154,7 @@ Item {
             root._confirmKind = "openBuild"
             confirmPopup.title = res.confirmTitle || "Replace Current Build?"
             confirmPopup.message = res.confirmMessage || "This will replace your current build."
-            confirmPopup.confirmLabel = "Replace Build"
-            confirmPopup.open()
+            _openConfirm(res, "Replace Build", "Open Without Saving")
         } else if (res.ok) {
             _applyState(res)
         }
@@ -1016,13 +1032,27 @@ Item {
         id: confirmPopup
         objectName: "pob.import.confirm_popup"
         onAccepted: {
-            if (root._confirmKind === "character") {
-                root._triggerCharacterImport(true)
-            } else if (root._confirmKind === "openBuild") {
-                root._triggerOpenBuild(true)
+            if (root._confirmSavesFirst) {
+                const saved = luaEngine.saveDBFile("")
+                if (!saved || !saved.ok) {
+                    root._confirmKind = ""
+                    saveErrorPopup.message = "^7Could not save the build. ^1" + (saved ? saved.error : "unknown error")
+                    saveErrorPopup.open()
+                    return
+                }
             }
-            root._confirmKind = ""
+            root._continueConfirmed()
+        }
+        onExtraClicked: {
+            close()
+            root._continueConfirmed()
         }
         onRejected: root._confirmKind = ""
+    }
+
+    Widgets.MessagePopup {
+        id: saveErrorPopup
+        objectName: "pob.import.save_error_popup"
+        title: " Save Failed "
     }
 }
