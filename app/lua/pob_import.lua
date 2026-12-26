@@ -847,6 +847,24 @@ function pob_importSetOpenMode(mode)
     return st
 end
 
+-- Opening something as a new build closes the open one, so unsaved changes need
+-- the same question that Back and closing the window ask.
+local function unsavedChangesPrompt(bm)
+    if not pob_getUnsaved().unsaved then return nil end
+    local name = bm.buildName or "Unnamed build"
+    local canSave = type(bm.dbFileName) == "string" and bm.dbFileName ~= ""
+    return {
+        ok = false,
+        needsConfirm = true,
+        unsaved = true,
+        canSave = canSave,
+        confirmTitle = "Unsaved Changes",
+        confirmMessage = s_format("\"%s\" has unsaved changes.\n%s", name,
+            canSave and "Do you want to save them before continuing?"
+                or "To keep it, press Cancel and use Save As first."),
+    }
+end
+
 local function applyOpenedXml(xmlText, importLink)
     local bm = main and main.modes and main.modes.BUILD
     if not bm then return false, "Build mode unavailable." end
@@ -897,6 +915,12 @@ function pob_importOpenBuild(confirmed)
                 bm.buildName or "Unnamed build"
             ),
         }
+    end
+
+    -- Character JSON is imported into the open build whatever the mode is.
+    if ui.openMode == "new" and ui.openKind ~= "json" and confirmed ~= true then
+        local prompt = unsavedChangesPrompt(bm)
+        if prompt then return prompt end
     end
 
     if ui.openKind == "url" and not ui.openXML then
@@ -1448,6 +1472,11 @@ function pob_importExecuteCharacter(confirmed)
         }
     end
 
+    if ui.targetMode == "new" and confirmed ~= true then
+        local prompt = unsavedChangesPrompt(bm)
+        if prompt then return prompt end
+    end
+
     local charRaw = picked.raw
     local charName = picked.name
     local charLeague = picked.league
@@ -1713,7 +1742,11 @@ function pob_selftestImportShare()
         res.overwriteConfirmOk = needConf.ok == false and needConf.needsConfirm == true
 
         pob_importSetOpenMode("new")
-        local openRes = pob_importOpenBuild(false)
+        main.modes.BUILD.modFlag = true
+        local unsavedRes = pob_importOpenBuild(false)
+        res.unsavedPromptOk = unsavedRes.ok == false and unsavedRes.needsConfirm == true
+            and unsavedRes.unsaved == true and main.modes.BUILD.buildName ~= "Imported build"
+        local openRes = pob_importOpenBuild(true)
         res.mockedFetchOpenOk = openRes.ok == true and main.modes.BUILD.buildName == "Imported build"
 
         -- 8. Export Support checkbox
@@ -1741,6 +1774,7 @@ function pob_selftestImportShare()
     res.ok = (res.generateOk == true) and (res.validateGoodOk == true) and (res.validateBadRefusedOk == true)
         and (res.redirectUnwrapOk == true) and (res.siteProvidersOk == true) and (res.uploadStartOk == true)
         and (res.uploadDoneOk == true) and (res.overwriteConfirmOk == true) and (res.mockedFetchOpenOk == true)
+        and (res.unsavedPromptOk == true)
         and (res.exportPartyOk == true)
     return res
 end

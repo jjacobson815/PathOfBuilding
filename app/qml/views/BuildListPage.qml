@@ -31,6 +31,62 @@ Item {
     property string listSelectedFullFileName: ""
     property bool listSelectedIsFolder: false
 
+    // The highlighted row is the selection. The list moves or rebuilds the
+    // highlight by itself (arrow keys, a new build above it), so copy the row
+    // from the view every time instead of remembering the last click.
+    function syncSelection() {
+        const row = buildListView.currentItem
+        listSelectedIndex = row ? buildListView.currentIndex : -1
+        listSelectedName = row ? row.entryName : ""
+        listSelectedFullFileName = row ? row.entryFile : ""
+        listSelectedIsFolder = row ? row.entryIsFolder : false
+    }
+
+    // Ask first: a deleted build can't be brought back.
+    function requestDelete() {
+        if (listSelectedIndex < 0) return
+        if (listSelectedIsFolder && luaEngine.invoke("pob_folderHasContents", [listSelectedName])) {
+            deleteRefusedPopup.message = "^7The folder \"" + listSelectedName + "\" is not empty.\nMove or delete the builds inside it first."
+            deleteRefusedPopup.open()
+            return
+        }
+        deletePrompt.targetName = listSelectedName
+        deletePrompt.targetFile = listSelectedFullFileName
+        deletePrompt.targetIsFolder = listSelectedIsFolder
+        deletePrompt.open()
+    }
+
+    Connections {
+        target: buildListModel
+        function onModelReset() { buildListView.currentIndex = -1; buildListPage.syncSelection() }
+        function onDataChanged() { buildListView.currentIndex = -1; buildListPage.syncSelection() }
+    }
+
+    Widgets.ConfirmPopup {
+        id: deletePrompt
+        objectName: "pob.buildlist.delete_prompt"
+        title: targetIsFolder ? " Delete Folder " : " Delete Build "
+        confirmLabel: "Delete"
+        // Fixed when the question opens, so the answer applies to what it named.
+        property string targetName: ""
+        property string targetFile: ""
+        property bool targetIsFolder: false
+        message: "^7Delete " + (targetIsFolder ? "the folder" : "the build") + " \"" + targetName + "\"?\nThis cannot be undone."
+        onAccepted: {
+            const ok = targetIsFolder ? luaEngine.deleteFolder(targetName) : luaEngine.deleteBuild(targetFile)
+            if (!ok) {
+                deleteRefusedPopup.message = "^7Could not delete \"" + targetName + "\"."
+                deleteRefusedPopup.open()
+            }
+        }
+    }
+
+    Widgets.MessagePopup {
+        id: deleteRefusedPopup
+        objectName: "pob.buildlist.delete_refused"
+        title: " Not Deleted "
+    }
+
     // Open the selected build/folder from the library.
     function openSelected() {
         if (listSelectedIndex < 0) return
@@ -78,13 +134,7 @@ Item {
                 implicitWidth: 64
                 implicitHeight: 24
                 controlEnabled: buildListPage.listSelectedIndex >= 0
-                onClicked: {
-                    if (buildListPage.listSelectedIsFolder)
-                        luaEngine.deleteFolder(buildListPage.listSelectedName)
-                    else
-                        luaEngine.deleteBuild(buildListPage.listSelectedFullFileName)
-                    buildListPage.listSelectedIndex = -1
-                }
+                onClicked: buildListPage.requestDelete()
             }
             Item { Layout.fillWidth: true }
             Widgets.EditControl {
@@ -147,7 +197,12 @@ Item {
                 clip: true
                 highlight: Rectangle { color: theme.accent; radius: theme.radiusControl }
                 focus: true
+                currentIndex: -1
+                onCurrentItemChanged: buildListPage.syncSelection()
                 delegate: Rectangle {
+                    readonly property string entryName: (model.isFolder ? model.folderName : model.buildName) || ""
+                    readonly property string entryFile: model.fullFileName || ""
+                    readonly property bool entryIsFolder: !!model.isFolder
                     width: ListView.view.width
                     height: 28
                     color: ListView.isCurrentItem ? "transparent" : (index % 2 ? Qt.rgba(1, 1, 1, 0.03) : "transparent")
@@ -179,11 +234,8 @@ Item {
                     MouseArea {
                         anchors.fill: parent
                         onClicked: {
-                            buildListPage.listSelectedIndex = index
-                            buildListPage.listSelectedName = model.isFolder ? model.folderName : model.buildName
-                            buildListPage.listSelectedFullFileName = model.fullFileName
-                            buildListPage.listSelectedIsFolder = model.isFolder
                             buildListView.currentIndex = index
+                            buildListPage.syncSelection()
                         }
                         onDoubleClicked: buildListPage.openSelected()
                     }
