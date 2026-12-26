@@ -3,15 +3,15 @@
 # The repo-root manifest.xml has a <Version number="..."/> with NO branch/platform
 # attributes. Launch.lua (OnInit) treats such a manifest as "remote-style" and
 # enables devMode, which routes the user-data path into the SOURCE TREE instead of
-# Documents/Path of Building — silently defeating the GetUserPath fix for every
-# installed user (Part 0.3). Stamp branch+platform onto the packaged copy so the
+# the OS app-data Path of Building folder — silently defeating the GetUserPath fix
+# for every installed user. Stamp branch+platform onto the packaged copy so the
 # installed app is NOT detected as a source checkout, and drop an installed.cfg
 # marker. Dev builds (run from the build tree) still read the un-stamped repo
 # manifest and keep devMode, which is the correct isolation for developers.
 #
 # Fails safe: if the regex ever fails to match, an un-stamped manifest simply won't
 # parse as remote-style with branch/platform — but a malformed manifest still yields
-# devMode=false (no version parsed), so userPath stays on Documents either way.
+# devMode=false (no version parsed), so userPath stays on GetUserPath either way.
 
 if(NOT DEFINED POB_MANIFEST_SRC)
     message(FATAL_ERROR "pack-manifest: POB_MANIFEST_SRC not set; cannot stamp manifest")

@@ -126,8 +126,14 @@ EOF
 # clean-PATH launch (no mingw), so run that and report its exit code.
 echo "[deploy] verifying with a clean-PATH smoke test (no mingw on PATH)..."
 # --capture writes relative to the engine cwd (dist/src), so use a bare dir name.
+# Isolate user data via POB_USER_DIR so the smoke test never writes default
+# Settings.xml into the developer's real app-data folder or triggers migration.
+DEPLOY_USER_DIR="$DIST/_deployuser"
+rm -rf "$DEPLOY_USER_DIR"
 ( unset QML_IMPORT_PATH QT_PLUGIN_PATH; PATH="/c/Windows/System32:/c/Windows" \
+    POB_USER_DIR="$DEPLOY_USER_DIR" \
     "$DIST/pob-qt.exe" --capture _deploycheck >/dev/null 2>&1 ) || true
+rm -rf "$DEPLOY_USER_DIR"
 # With POB_DEV_MODE=1 the app keeps its settings and builds in its own folder.
 # check-dist.sh passed before this run, so those two are the smoke test's own.
 rm -rf "$DIST/src/Settings.xml" "$DIST/src/Builds"

@@ -1,5 +1,7 @@
 #pragma once
 #include <QDebug>
+#include <QDir>
+#include <QStandardPaths>
 #include <QString>
 #include "LuaEngine.h"
 #include "TextMetrics.h"
@@ -748,6 +750,32 @@ inline bool pob_run_all_selftests(LuaEngine& engine) {
         }
     }
 
+    // Verify GetUserPath / userDir resolves dynamically to the OS app-data
+    // parent directory (or POB_USER_DIR override) rather than a hardcoded or
+    // Controlled-Folder-Access-protected Documents directory.
+    {
+        const QString udir = engine.userDir();
+        const QString envOverride = qEnvironmentVariable("POB_USER_DIR").trimmed();
+        const QString expectedDefault = QDir::fromNativeSeparators(
+            QStandardPaths::writableLocation(QStandardPaths::GenericDataLocation));
+        const QString luaUserDir = engine.callGlobal("GetUserPath").toString();
+        const bool exists = !udir.isEmpty() && QDir(udir).exists();
+        const bool matchesLua = (luaUserDir == udir);
+        const bool matchesPolicy = envOverride.isEmpty()
+            ? (expectedDefault.isEmpty() || udir == expectedDefault)
+            : (udir == QDir::fromNativeSeparators(envOverride).chopped(
+                   QDir::fromNativeSeparators(envOverride).endsWith('/') ? 1 : 0));
+        qDebug().noquote() << "user-dir:"
+                 << "dir=" << udir
+                 << "exists=" << exists
+                 << "matchesLua=" << matchesLua
+                 << "matchesPolicy=" << matchesPolicy;
+        if (!exists || !matchesLua || !matchesPolicy) {
+            qCritical() << "user-dir check FAILED:" << udir << luaUserDir << expectedDefault;
+            return false;
+        }
+    }
+
     // Chunk 2 write side: a save must follow a completed calc pass and must
     // emit the denormalized <PlayerStat> rows third-party sites read.
     {
@@ -761,7 +789,8 @@ inline bool pob_run_all_selftests(LuaEngine& engine) {
                  << "bytes=" << m.value("bytes").toInt()
                  << "playerStatCount=" << m.value("playerStatCount").toInt()
                  << "fullDPSSkillCount=" << m.value("fullDPSSkillCount").toInt()
-                 << "cleanAfterSave=" << m.value("cleanAfterSave").toBool();
+                 << "cleanAfterSave=" << m.value("cleanAfterSave").toBool()
+                 << "nestedDirOk=" << m.value("nestedDirOk").toBool();
         if (!m.value("ok").toBool()) {
             qCritical() << "save-db check FAILED:" << m;
             return false;

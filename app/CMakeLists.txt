@@ -23,6 +23,7 @@ add_executable(pob-qt
     src/AppBootstrap.cpp
     src/AppBootstrap.h
     src/LuaEngine.cpp
+    src/UserDataMigration.cpp
     src/SubScriptManager.cpp
     src/TextMetrics.cpp
     src/Theme.cpp
@@ -70,6 +71,7 @@ target_compile_definitions(pob-qt PRIVATE
 add_executable(pob-selftest
     src/selftest.cpp
     src/LuaEngine.cpp
+    src/UserDataMigration.cpp
     src/SubScriptManager.cpp
     src/TextMetrics.cpp
     src/luabridge.cpp
@@ -104,6 +106,7 @@ add_executable(pob-ui-test
     src/AppBootstrap.cpp
     src/AppBootstrap.h
     src/LuaEngine.cpp
+    src/UserDataMigration.cpp
     src/SubScriptManager.cpp
     src/TextMetrics.cpp
     src/Theme.cpp
@@ -155,6 +158,24 @@ add_test(
     WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/../src
 )
 
+# --- One-time user-data migration unit tests (temporary folders only) ------
+add_executable(pob-migration-test
+    tests/test_user_data_migration.cpp
+    src/UserDataMigration.cpp
+    src/UserDataMigration.h
+)
+target_include_directories(pob-migration-test PRIVATE
+    ${CMAKE_CURRENT_SOURCE_DIR}/src
+)
+target_link_libraries(pob-migration-test PRIVATE
+    Qt6::Core
+    Qt6::Test
+)
+add_test(
+    NAME pob-migration-test
+    COMMAND pob-migration-test
+)
+
 # --- Phase 6c: self-contained distribution layout -------------------------
 # `cmake --install .` produces a `dist/` folder containing the Qt app plus ONLY
 # the files the Qt/QML port needs at runtime. The legacy SimpleGraphic runtime
@@ -191,7 +212,7 @@ install(FILES ${CMAKE_CURRENT_SOURCE_DIR}/../runtime/lua-utf8.dll
 # Manifest: do NOT copy the repo-root manifest verbatim. It has a <Version> with
 # no branch/platform, which Launch.lua treats as a source-checkout marker and
 # enables devMode -> userPath routed into the source tree, defeating the
-# Documents/Path of Building user-data fix (Part 0.3). pack-manifest.cmake stamps
+# OS app-data user-data fix (GetUserPath). pack-manifest.cmake stamps
 # branch+platform onto the packaged copy (so the installed app is not seen as a
 # checkout) and writes an installed.cfg marker into dist/src.
 install(CODE "set(POB_MANIFEST_SRC \"${CMAKE_CURRENT_SOURCE_DIR}/../manifest.xml\")")
