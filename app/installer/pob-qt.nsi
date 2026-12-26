@@ -55,6 +55,21 @@ Section "${APP_NAME} (required)" SecCore
   SetShellVarContext all
   SetOutPath "$INSTDIR"
 
+  ; Upgrading: remove the old version's libraries and Qt plugins first. Qt loads any plugin it
+  ; finds, and one left over from another toolchain can crash the app. No user data lives here.
+  ${If} ${FileExists} "$INSTDIR\${EXE_NAME}"
+    Delete "$INSTDIR\*.dll"
+    RMDir /r "$INSTDIR\generic"
+    RMDir /r "$INSTDIR\iconengines"
+    RMDir /r "$INSTDIR\imageformats"
+    RMDir /r "$INSTDIR\networkinformation"
+    RMDir /r "$INSTDIR\platforms"
+    RMDir /r "$INSTDIR\qml"
+    RMDir /r "$INSTDIR\qmltooling"
+    RMDir /r "$INSTDIR\styles"
+    RMDir /r "$INSTDIR\tls"
+  ${EndIf}
+
   ; Ship complete standalone dist/ (exe, Qt6/MinGW DLLs, qt.conf, lua/, runtime/, src/ + all TreeData versions)
   File /r "${DIST_DIR}\*.*"
 

@@ -1,69 +1,123 @@
-name: Create Windows Installer
+name: Build Windows Release Files
+# Builds the installer and the portable ZIP and keeps them as run artifacts.
+# It never touches a GitHub Release: the files that were checked are the ones
+# to publish, so a rebuild must not replace them.
 on:
-  release:
-    types: [published]
+  push:
+    branches: [ 'release/**' ]
   workflow_dispatch:
-    inputs:
-      version:
-        description: 'Installer version override (defaults to manifest.xml)'
-        required: false
-        default: ''
 
-env:
-  GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+permissions:
+  contents: read
 
 jobs:
-  installer:
-    name: Build Windows NSIS Installer
+  package:
+    name: Installer and portable ZIP
     runs-on: windows-latest
+    timeout-minutes: 60
     defaults:
       run:
         shell: msys2 {0}
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
-      - name: Set up MSYS2 MinGW64
-        uses: msys2/setup-msys2@v2
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      # Same toolchain and LuaJIT version as qt-selftest.yml.
+      - name: Set up MSYS2 UCRT64
+        uses: msys2/setup-msys2@44f5200f40cc9c28b5d3fdc83540783f92d61f5e # v2
         with:
-          msystem: MINGW64
+          msystem: UCRT64
           update: false
           install: >-
-            mingw-w64-x86_64-cmake
-            mingw-w64-x86_64-ninja
-            mingw-w64-x86_64-gcc
-            mingw-w64-x86_64-pkgconf
-            mingw-w64-x86_64-qt6-base
-            mingw-w64-x86_64-qt6-declarative
-            mingw-w64-x86_64-qt6-svg
-            mingw-w64-x86_64-qt6-imageformats
-            mingw-w64-x86_64-luajit
-            mingw-w64-x86_64-curl
-            mingw-w64-x86_64-zlib
-      - name: Install NSIS
-        shell: pwsh
-        run: |
-          choco install nsis --yes
-          echo "C:\Program Files (x86)\NSIS" | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
+            mingw-w64-ucrt-x86_64-cmake
+            mingw-w64-ucrt-x86_64-ninja
+            mingw-w64-ucrt-x86_64-gcc
+            mingw-w64-ucrt-x86_64-pkgconf
+            mingw-w64-ucrt-x86_64-qt6-base
+            mingw-w64-ucrt-x86_64-qt6-declarative
+            mingw-w64-ucrt-x86_64-qt6-svg
+            mingw-w64-ucrt-x86_64-qt6-imageformats
+            mingw-w64-ucrt-x86_64-curl
+            mingw-w64-ucrt-x86_64-zlib
+            mingw-w64-ucrt-x86_64-ca-certificates
+            mingw-w64-ucrt-x86_64-nsis
+            mingw-w64-ucrt-x86_64-python
+      - name: Install LuaJIT 2.1.1782381659
+        run: pacman --noconfirm -U https://repo.msys2.org/mingw/ucrt64/mingw-w64-ucrt-x86_64-luajit-2.1.1782381659-1-any.pkg.tar.zst
+      - name: List package versions
+        run: pacman -Q
       - name: Build pob-qt
         run: |
           cmake -S app -B build-win -G Ninja -DCMAKE_BUILD_TYPE=Release
           ninja -C build-win pob-qt
-      - name: Deploy standalone dist & build NSIS installer
+      - name: Make the standalone folder
+        run: MINGW=/ucrt64 bash app/deploy-win-standalone.sh
+      - name: Build the portable ZIP
+        run: bash app/installer/build-portable.sh
+      - name: Build the installer
+        run: bash app/installer/build-installer.sh
+      - name: Install the published version first
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
-          export MINGW="/mingw64"
-          bash app/deploy-win-standalone.sh
-          if [ -n "${{ inputs.version }}" ]; then
-            bash app/installer/build-installer.sh --version "${{ inputs.version }}"
-          else
-            bash app/installer/build-installer.sh
-          fi
-      - name: Upload installer artifact
-        uses: actions/upload-artifact@v4
-        with:
-          name: PathOfBuilding-Qt-Installer
-          path: dist-installer/*.exe
-      - name: Upload to GitHub Release
-        if: github.event_name == 'release'
+          gh release download --repo ${{ github.repository }} --pattern 'PathOfBuilding-Qt-Setup-*.exe' --dir previous
+          $setup = Get-ChildItem previous/*.exe
+          "Installing $($setup.Name)"
+          $p = Start-Process $setup.FullName -ArgumentList '/S' -Wait -PassThru
+          if ($p.ExitCode -ne 0) { throw "installer exit code $($p.ExitCode)" }
+      # Upgrade over it. Old builds in Documents must show up after the first start,
+      # from the installed copy, with no MSYS2 on PATH.
+      - name: Upgrade silently and start with old builds in Documents
         shell: pwsh
         run: |
-          gh release upload ${{ github.event.release.tag_name }} (Get-ChildItem dist-installer/*.exe).FullName --clobber -R ${{ github.repository }}
+          $ErrorActionPreference = 'Stop'
+          $setup = (Get-ChildItem dist-installer/*.exe).FullName
+          $p = Start-Process $setup -ArgumentList '/S' -Wait -PassThru
+          if ($p.ExitCode -ne 0) { throw "installer exit code $($p.ExitCode)" }
+          $app = "$env:ProgramFiles\Path of Building"
+          $old = Join-Path ([Environment]::GetFolderPath('MyDocuments')) 'Path of Building'
+          $new = "$env:LOCALAPPDATA\Path of Building"
+          if (Test-Path $new) { throw "$new already exists" }
+          New-Item -ItemType Directory -Force "$old\Builds\Sub" | Out-Null
+          Set-Content "$old\Builds\Sub\Old build.xml" '<PathOfBuilding><Build level="1" className="Scion" ascendClassName="None"/></PathOfBuilding>'
+          $env:PATH = "$env:SystemRoot\System32;$env:SystemRoot"
+          $app_p = Start-Process "$app\pob-qt.exe" -PassThru
+          Start-Sleep 30
+          if ($app_p.HasExited) { throw "the app closed by itself with code $($app_p.ExitCode)" }
+          Stop-Process -Id $app_p.Id
+          if (-not (Test-Path "$new\Builds\Sub\Old build.xml")) { throw 'the old build was not copied' }
+          if (-not (Test-Path "$old\Builds\Sub\Old build.xml")) { throw 'the original build is gone' }
+          if (Test-Path "$new\.pob-migration-in-progress") { throw 'the copy did not finish' }
+          $version = (Get-ItemProperty 'HKLM:\Software\Microsoft\Windows\CurrentVersion\Uninstall\PathOfBuilding','HKLM:\Software\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall\PathOfBuilding' -ErrorAction SilentlyContinue).DisplayVersion
+          "OK: installed version $version started and copied the old build"
+      # Shows exactly what is in the release files, so they can be reviewed from this log.
+      - name: List the files and compare the installed copy with the ZIP
+        run: |
+          python - <<'EOF'
+          import glob, hashlib, os, sys, zipfile
+          archive = zipfile.ZipFile(glob.glob("dist-installer/*.zip")[0])
+          zipped = {n.split("/", 1)[1]: hashlib.sha256(archive.read(n)).hexdigest() for n in archive.namelist()}
+          root = "C:/Program Files/Path of Building"
+          installed = {}
+          for folder, _, names in os.walk(root):
+              for name in names:
+                  path = os.path.join(folder, name)
+                  with open(path, "rb") as f:
+                      installed[os.path.relpath(path, root).replace(os.sep, "/")] = hashlib.sha256(f.read()).hexdigest()
+          installed.pop("uninstall.exe")
+          for name in sorted(zipped):
+              print("file", zipped[name], name)
+          different = sorted(n for n in zipped.keys() | installed.keys() if zipped.get(n) != installed.get(n))
+          print(len(zipped), "files in the ZIP,", len(installed), "installed, different:", different)
+          sys.exit(1 if different else 0)
+          EOF
+      - name: Checksums
+        run: cd dist-installer && sha256sum * | tee SHA256SUMS.txt
+      - name: Keep the release files
+        uses: actions/upload-artifact@v4
+        with:
+          name: release-files
+          path: dist-installer/
+          compression-level: 0
+          retention-days: 30
+          if-no-files-found: error

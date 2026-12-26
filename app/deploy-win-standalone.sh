@@ -21,6 +21,7 @@
 set -euo pipefail
 
 MINGW="${MINGW:-/c/msys64/mingw64}"
+ENV_NAME="$(basename "$MINGW")"   # mingw64 or ucrt64: the mount ldd reports DLLs under
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 BUILD="${BUILD:-$ROOT/build-win}"
 DIST="${DIST:-$ROOT/dist}"
@@ -88,7 +89,7 @@ for pass in 1 2 3 4 5; do
     # ldd the exe AND every deployed DLL; collect deps still resolving to mingw,
     # translate the msys mount path to a real one, copy any missing basenames.
     { ldd "$DIST/pob-qt.exe"; find "$DIST" -iname '*.dll' -exec ldd {} \; ; } 2>/dev/null \
-        | grep -oiE '/mingw64/bin/[^ ]*\.dll' | sort -u | sed "s#^/mingw64/#$MINGW/#" \
+        | grep -oiE "/$ENV_NAME/bin/[^ ]*\.dll" | sort -u | sed "s#^/$ENV_NAME/#$MINGW/#" \
         | while read -r dll; do b="$(basename "$dll")"; [ -f "$DIST/$b" ] || cp "$dll" "$DIST/"; done
     n="$(ls "$DIST"/*.dll 2>/dev/null | wc -l)"
     [ "$n" = "$prev" ] && break
@@ -126,8 +127,14 @@ EOF
 # clean-PATH launch (no mingw), so run that and report its exit code.
 echo "[deploy] verifying with a clean-PATH smoke test (no mingw on PATH)..."
 # --capture writes relative to the engine cwd (dist/src), so use a bare dir name.
+# Isolate user data via POB_USER_DIR so the smoke test never writes default
+# Settings.xml into the developer's real app-data folder or triggers migration.
+DEPLOY_USER_DIR="$DIST/_deployuser"
+rm -rf "$DEPLOY_USER_DIR"
 ( unset QML_IMPORT_PATH QT_PLUGIN_PATH; PATH="/c/Windows/System32:/c/Windows" \
+    POB_USER_DIR="$DEPLOY_USER_DIR" \
     "$DIST/pob-qt.exe" --capture _deploycheck >/dev/null 2>&1 ) || true
+rm -rf "$DEPLOY_USER_DIR"
 # With POB_DEV_MODE=1 the app keeps its settings and builds in its own folder.
 # check-dist.sh passed before this run, so those two are the smoke test's own.
 rm -rf "$DIST/src/Settings.xml" "$DIST/src/Builds"

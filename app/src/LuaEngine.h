@@ -47,6 +47,9 @@ public:
     Q_INVOKABLE QVariant viewList() const;
     Q_INVOKABLE bool devMode() const { return m_devMode; }
     Q_INVOKABLE QString updateRepo() const { return m_updateRepo; }
+    // Non-empty when one-time startup migration from Documents/Path of Building
+    // could not copy every file; shown to the user on startup while continuing.
+    Q_INVOKABLE QString migrationWarning() const { return m_migrationWarning; }
 
     // Phase 1c: active BUILD-view control (sidebar). The engine tracks the
     // active view in buildMode.viewMode (a string id such as "TREE"/"ITEMS");
@@ -439,6 +442,7 @@ private:
     QStringList m_launchArgs;   // exposed to Lua as the `arg` table
     bool m_devMode = false;     // true when --dev or POB_DEV_MODE=1 (Phase 14.2/15.3)
     QString m_updateRepo;       // GitHub owner/repo for Phase 14.2 update checks
+    QString m_migrationWarning; // Plain-word warning if startup migration was incomplete
     QElapsedTimer m_clock;      // monotonic clock backing GetTime (ms since init)
     TextMetrics* m_textMetrics = nullptr;  // .tgf-backed string measurement (Phase 1.2a)
     SubScriptManager* m_subScripts = nullptr; // Phase 10 worker-thread subscripts

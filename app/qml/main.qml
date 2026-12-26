@@ -325,6 +325,11 @@ Window {
         id: pathErrorPopup
         title: " Settings Path Error "
     }
+    Widgets.MessagePopup {
+        id: migrationWarningPopup
+        objectName: "pob.shell.dialog.migration_warning"
+        title: " Could Not Copy Old Builds "
+    }
     // Part 1.4: the ~28-setting Options dialog (main:OpenOptionsPopup port). It is
     // driven entirely by the luaEngine.getOptions/previewOption/commitOptions
     // bridge and self-loads current engine state on open. Opened by the
@@ -446,6 +451,11 @@ Window {
         if (shell) root.sideBarCollapsed = shell.sideBarCollapsed || false
         checkConversion()
         if (!pobCaptureMode) {
+            var migWarn = luaEngine.migrationWarning()
+            if (migWarn && migWarn.length > 0) {
+                migrationWarningPopup.message = migWarn
+                migrationWarningPopup.open()
+            }
             Qt.callLater(function() { luaEngine.invoke("pob_checkForUpdates") })
         }
     }
