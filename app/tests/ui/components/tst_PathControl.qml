@@ -46,6 +46,12 @@ Item {
 
             var segs = uiTest.findObjectsByPrefix(pc, "pob.path.segment")
             compare(segs.length, 3)
+            // The Row places new segments on its next polish. Until then they sit on
+            // top of each other and the click would land on the last one.
+            tryVerify(function() {
+                return segs[1].mapToItem(pc, 0, 0).x >= segs[0].mapToItem(pc, segs[0].width, 0).x
+                    && segs[2].mapToItem(pc, 0, 0).x >= segs[1].mapToItem(pc, segs[1].width, 0).x
+            })
             mouseClick(segs[1])
             wait(10)
             compare(container.lastChange, "Poison/")
